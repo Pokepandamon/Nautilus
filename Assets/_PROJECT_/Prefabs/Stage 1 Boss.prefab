@@ -11,10 +11,10 @@ GameObject:
   - component: {fileID: 7918480104157313083}
   - component: {fileID: 8995450165702834645}
   - component: {fileID: 2710502265631871676}
-  - component: {fileID: 1049616969620278883}
   - component: {fileID: 704156456875504128}
   - component: {fileID: 9103718787411295512}
   - component: {fileID: 3458164495783176931}
+  - component: {fileID: 3139380372506039065}
   m_Layer: 6
   m_Name: Stage 1 Boss
   m_TagString: SB1Boss
@@ -95,27 +95,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!135 &1049616969620278883
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7012869926958856372}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 0.5
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &704156456875504128
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -169,6 +148,7 @@ MonoBehaviour:
   - 0
   - 0
   _maxRoamDistance: 10
+  _roamTurnSpeed: 60
   _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
   _debugFlags: {fileID: 11400000, guid: bb70b872d8c4c0142b160ad4da45c50c, type: 2}
 --- !u!114 &3458164495783176931
@@ -199,6 +179,29 @@ MonoBehaviour:
   _projectilePrefab: {fileID: 5549660031447519432, guid: bdef15754ec1c2a44816ad4601c9616f, type: 3}
   _projectileSpawn: {fileID: 7749506985540945469}
   CurrentState: 0
+--- !u!136 &3139380372506039065
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7012869926958856372}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 1
+  m_Direction: 2
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &9172238092571795717
 GameObject:
   m_ObjectHideFlags: 0

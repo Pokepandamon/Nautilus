@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd4dcafb2136bc24bb6fa20027cf7970, type: 3}
-  m_Name: NavVolumeBakedData
+  m_Name: PrototypePondBakedData
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeBakedData
   _buildSettings:
     <Origin>k__BackingField: {x: -34.67256, y: -34.85748, z: -91.21827}

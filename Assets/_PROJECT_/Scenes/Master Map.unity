@@ -2378,6 +2378,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 75.8
       objectReference: {fileID: 0}
+    - target: {fileID: 6535406851759800408, guid: fa2a5737916ed7b47986a0b34bf02beb, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7335165289191330380, guid: fa2a5737916ed7b47986a0b34bf02beb, type: 3}
       propertyPath: m_LocalPosition.x
       value: 604.2981
@@ -2417,6 +2421,10 @@ PrefabInstance:
     - target: {fileID: 7335165289191330380, guid: fa2a5737916ed7b47986a0b34bf02beb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8196326498871630983, guid: fa2a5737916ed7b47986a0b34bf02beb, type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8888976145270747749, guid: fa2a5737916ed7b47986a0b34bf02beb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -20447,6 +20455,7 @@ MonoBehaviour:
   _heightWarningGroup: {fileID: 714534154}
   _warningHeight: 510
   _killHeight: 550
+  _mixer: {fileID: 24100000, guid: 5c4b3ce146ca3e34a812d27ed244ecbf, type: 2}
 --- !u!114 &1912335318
 MonoBehaviour:
   m_ObjectHideFlags: 0
