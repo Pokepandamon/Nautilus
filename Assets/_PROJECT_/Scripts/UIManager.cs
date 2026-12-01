@@ -153,6 +153,7 @@ public class UIManager : MonoBehaviour
     {
         _fishBagText = null;
         _gameOverGroup = null;
+        _heightWarningGroup = null;
 
         if (SceneManager.GetActiveScene().name != "Master Map")
         {
@@ -188,9 +189,15 @@ public class UIManager : MonoBehaviour
                     _gameOverGroup = child.gameObject;
                     break;
                 }
+                if (child.name == "HeightWarning")
+                {
+                    _heightWarningGroup = child.gameObject;
+                    _heightWarningAnimator = _heightWarningGroup.GetComponent<Animator>();
+                    break;
+                }
             }
 
-            if (_gameOverGroup != null)
+            if (_gameOverGroup != null && _heightWarningGroup != null)
             {
                 break;
             }

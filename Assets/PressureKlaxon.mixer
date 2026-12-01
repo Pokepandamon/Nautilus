@@ -15,8 +15,13 @@ AudioMixerController:
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
   m_UpdateMode: 0
-  m_ExposedParameters: []
-  m_AudioMixerGroupViews: []
+  m_ExposedParameters:
+  - guid: c21e6276c0eda344384d2d6734671225
+    name: KlaxonPitch
+  m_AudioMixerGroupViews:
+  - guids:
+    - b5bc734a7e5be014e90ffa1e99aa31b5
+    name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
 --- !u!243 &24300002
@@ -33,6 +38,7 @@ AudioMixerGroupController:
   m_Pitch: e486783b9c85e674bbf3a77755d52bd4
   m_Send: 00000000000000000000000000000000
   m_Effects:
+  - {fileID: 4064154289824191777}
   - {fileID: 24400004}
   m_UserColorIndex: 0
   m_Mute: 0
@@ -63,3 +69,25 @@ AudioMixerSnapshotController:
   m_SnapshotID: d6bbe046f5dabda4891cdd7c9ea5b0bd
   m_FloatValues: {}
   m_TransitionOverrides: {}
+--- !u!244 &4064154289824191777
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: dc4ebf07625131945bb9ed80f06181da
+  m_EffectName: Pitch Shifter
+  m_MixLevel: 1c428bd90cc650549a74ed2dcc87e9fe
+  m_Parameters:
+  - m_ParameterName: Pitch
+    m_GUID: c21e6276c0eda344384d2d6734671225
+  - m_ParameterName: FFT size
+    m_GUID: 5c066cdc7cc89f24f87f9dd0bda5a6b9
+  - m_ParameterName: Overlap
+    m_GUID: 499775578ad5a97418938589f8c97dbf
+  - m_ParameterName: Max channels
+    m_GUID: 02a5f3ff5e76183428c6ca222fbf2c91
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
