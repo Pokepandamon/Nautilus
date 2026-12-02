@@ -199,6 +199,7 @@ MonoBehaviour:
   _defensiveDistance: 50
   _speed: 10
   _timeTillTire: 5
+  _timeTillEndPursue: 0
   _speedRecoveryRate: 0.1
   _school: {fileID: 0}
   _detectionDistance: 50
@@ -214,6 +215,9 @@ MonoBehaviour:
   _ambientGrowl: {fileID: 0}
   _minAmbientGap: 0
   _maxAmbientGap: 0
+  _fireClip: {fileID: 0}
+  _engageClip: {fileID: 0}
+  _disengageClip: {fileID: 0}
   CurrentState: 0
 --- !u!136 &2536697759246579059
 CapsuleCollider:
@@ -444,14 +448,15 @@ MonoBehaviour:
   _defensiveDistance: 50
   _speed: 10
   _timeTillTire: 5
+  _timeTillEndPursue: 25
   _speedRecoveryRate: 0.1
   _school: {fileID: 0}
   _detectionDistance: 50
-  _communicationDistance: 25
+  _communicationDistance: 100
   _looseDistance: 100
   _minimumSpeedModifier: 0.6
   _disengageDistance: 300
-  _shotCooldown: 5
+  _shotCooldown: 4
   _projectilePrefab: {fileID: 5549660031447519432, guid: bdef15754ec1c2a44816ad4601c9616f, type: 3}
   _projectileSpawn: {fileID: 7749506985540945469}
   _rotationSpeed: 35
@@ -459,6 +464,9 @@ MonoBehaviour:
   _ambientGrowl: {fileID: 8300000, guid: bd3ab96ccf8aea1439a8c5121fcc7281, type: 3}
   _minAmbientGap: 25
   _maxAmbientGap: 120
+  _fireClip: {fileID: 8300000, guid: 3b626026d1633264885ea2769d65d294, type: 3}
+  _engageClip: {fileID: 8300000, guid: 22b901415dea18a4e89d338d39b47d9f, type: 3}
+  _disengageClip: {fileID: 8300000, guid: 4a5ea869cf5905e4fb7bf3e058c966a3, type: 3}
   CurrentState: 0
 --- !u!136 &3139380372506039065
 CapsuleCollider:

@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using NavVolume;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -25,6 +27,7 @@ public class Stage1Boss : MonoBehaviour
     [SerializeField] private float _defensiveDistance = 3.0f;
     [SerializeField] private float _speed;
     [SerializeField] private float _timeTillTire;
+    [SerializeField] private float _timeTillEndPursue;
     [SerializeField] private float _speedRecoveryRate;
     [SerializeField] private Stage1BossSchool _school;
     [SerializeField] private float _detectionDistance;
@@ -40,12 +43,16 @@ public class Stage1Boss : MonoBehaviour
     [SerializeField] private AudioClip _ambientGrowl;
     [SerializeField] private float _minAmbientGap;
     [SerializeField] private float _maxAmbientGap;
+    [SerializeField] private AudioClip _fireClip;
+    [SerializeField] private AudioClip _engageClip;
+    [SerializeField] private AudioClip _disengageClip;
     
     private Fish _fish;
     private Transform _submarine;
     private float _nextFleeRepathTime;
     private Vector3 _currentPatrolTarget;
     private float _fleeTime;
+    private float _pursueTime;
     private NavVolumeAgent _navVolumeAgent;
     float _speedModifier = 1.0f;
     private float _currentShotCooldown;
@@ -54,6 +61,10 @@ public class Stage1Boss : MonoBehaviour
     private float _effectiveDisengageDistance;
     private Renderer _objectRenderer;
     private Stage1BossAnimator _animator;
+
+    private static List<Stage1Boss> _bosses = new List<Stage1Boss>();
+    private static float _ambientCooldown;
+    private static float _soundEffectCooldown;
     
     public Stage1BossStates CurrentState = Stage1BossStates.Patrolling;
 
@@ -64,6 +75,7 @@ public class Stage1Boss : MonoBehaviour
     // Monobehaviour Methods (Awake, Start, Update, ...)
     private void Awake()
     {
+        _bosses.Append(this);
         _fish = GetComponent<Fish>();
         _navVolumeAgent = GetComponent<NavVolumeAgent>();
         _navVolumeAgent._speed = _speed;
@@ -73,6 +85,8 @@ public class Stage1Boss : MonoBehaviour
         _objectRenderer = GetComponent<Renderer>();
         _animator = GetComponent<Stage1BossAnimator>();
         _audioSource = GetComponent<AudioSource>();
+        _ambientCooldown = 0f;
+        _soundEffectCooldown = 0f;
     }
 
     private void Start()
@@ -83,6 +97,8 @@ public class Stage1Boss : MonoBehaviour
 
     private void FixedUpdate()
     {
+        _ambientCooldown = Mathf.Clamp(_ambientCooldown - Time.deltaTime / _bosses.Count, 0, _ambientCooldown);
+        _soundEffectCooldown = Mathf.Clamp(_soundEffectCooldown - Time.deltaTime / _bosses.Count, 0, _soundEffectCooldown);
         ChangeState();
         if (CurrentState != Stage1BossStates.Pursuing)
         {
@@ -132,7 +148,7 @@ public class Stage1Boss : MonoBehaviour
             if (subDistance <= _detectionDistance)
             {
                 bool foundAlly = false;
-                foreach (Stage1Boss member in _school.GetSchoolStage1Bosses())
+                foreach (Stage1Boss member in _bosses)
                 {
                     if (member != this && Vector3.Distance(transform.position, member.transform.position) <= _communicationDistance)
                     {
@@ -152,6 +168,11 @@ public class Stage1Boss : MonoBehaviour
                     _navVolumeAgent._freezeRotationX = true;
                     _navVolumeAgent._freezeRotationY = true;
                     _navVolumeAgent._freezeRotationZ = true;
+                    if (_soundEffectCooldown == 0f)
+                    {
+                        _audioSource.PlayOneShot(_engageClip);
+                        _soundEffectCooldown = 10f;
+                    }
                 }
             }
         }else if (CurrentState == Stage1BossStates.Pursuing)
@@ -159,9 +180,24 @@ public class Stage1Boss : MonoBehaviour
             if (subDistance > _looseDistance || (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)&& Vector3.Distance(transform.position, _currentPatrolTarget) < Vector3.Distance(_submarine.position, _currentPatrolTarget))
             {
                 CurrentState = Stage1BossStates.Patrolling;
+                if (_soundEffectCooldown == 0f)
+                {
+                    _audioSource.PlayOneShot(_disengageClip);
+                    _soundEffectCooldown = 10f;
+                }
                 _navVolumeAgent._freezeRotationX = false;
                 _navVolumeAgent._freezeRotationY = false;
                 _navVolumeAgent._freezeRotationZ = false;
+            }
+
+            if (_pursueTime > _timeTillEndPursue)
+            {
+                CurrentState = Stage1BossStates.Patrolling;
+                if (_soundEffectCooldown == 0f)
+                {
+                    _audioSource.PlayOneShot(_disengageClip);
+                    _soundEffectCooldown = 10f;
+                }
             }
         }else if (CurrentState == Stage1BossStates.Fleeing)
         {
@@ -204,6 +240,11 @@ public class Stage1Boss : MonoBehaviour
             if (subDistance > _looseDistance || (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)&& Vector3.Distance(transform.position, _currentPatrolTarget) < Vector3.Distance(_submarine.position, _currentPatrolTarget))
             {
                 CurrentState = Stage1BossStates.Patrolling;
+                if (_soundEffectCooldown == 0f)
+                {
+                    _audioSource.PlayOneShot(_disengageClip);
+                    _soundEffectCooldown = 10f;
+                }
                 _navVolumeAgent._rotationOffset.y = 0;
             }
         }
@@ -220,6 +261,7 @@ public class Stage1Boss : MonoBehaviour
         _speedModifier = Mathf.Clamp(_speedModifier + Time.deltaTime * _speedRecoveryRate / 2, 0, 1f);
         _fish.SetDestination(_currentPatrolTarget);
         _fleeTime = Mathf.Clamp(_fleeTime - Time.deltaTime / 2, 0f, _fleeTime);
+        _pursueTime = 0f;
         //Debug.Log(_fish.GetLastDestination());
     }
 
@@ -252,6 +294,8 @@ public class Stage1Boss : MonoBehaviour
         {
             StartCoroutine(FireProjectile());
         }
+
+        _pursueTime += Time.deltaTime;
     }
 
     private void FleeingUpdate()
@@ -365,6 +409,7 @@ public class Stage1Boss : MonoBehaviour
         // Debug.Log("Tried to fire");
         _currentShotCooldown = _shotCooldown;
         _animator.Fire();
+        _audioSource.PlayOneShot(_fireClip);
         yield return new WaitForSeconds(_animator._jawOpeningDuration);
         GameObject projectile = Instantiate(_projectilePrefab, _projectileSpawn);
         projectile.transform.SetParent(null);
@@ -374,6 +419,11 @@ public class Stage1Boss : MonoBehaviour
     private IEnumerator AmbientGrowl()
     {
         yield return new WaitForSeconds(Random.Range(_minAmbientGap, _maxAmbientGap));
+        while(_ambientCooldown > 0f)
+        {
+            yield return new WaitForSeconds(_ambientCooldown);
+        }
+        _ambientCooldown = 20f;
         _audioSource.PlayOneShot(_ambientGrowl);
     }
 
