@@ -1,6 +1,11 @@
+using System;
+using System.Collections;
 using NavVolume;
+using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
+using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(Fish))]
 public class Stage1Boss : MonoBehaviour
@@ -30,6 +35,11 @@ public class Stage1Boss : MonoBehaviour
     [SerializeField] private float _shotCooldown;
     [SerializeField] private GameObject _projectilePrefab;
     [SerializeField] private Transform _projectileSpawn;
+    [SerializeField] private float _rotationSpeed;
+    [SerializeField] private AudioSource _audioSource;
+    [SerializeField] private AudioClip _ambientGrowl;
+    [SerializeField] private float _minAmbientGap;
+    [SerializeField] private float _maxAmbientGap;
     
     private Fish _fish;
     private Transform _submarine;
@@ -42,6 +52,8 @@ public class Stage1Boss : MonoBehaviour
     private float _effectiveCommunicationDistance;
     private float _effectiveDetectionDistance;
     private float _effectiveDisengageDistance;
+    private Renderer _objectRenderer;
+    private Stage1BossAnimator _animator;
     
     public Stage1BossStates CurrentState = Stage1BossStates.Patrolling;
 
@@ -55,19 +67,37 @@ public class Stage1Boss : MonoBehaviour
         _fish = GetComponent<Fish>();
         _navVolumeAgent = GetComponent<NavVolumeAgent>();
         _navVolumeAgent._speed = _speed;
+        _navVolumeAgent.MovementTurnSpeed = _rotationSpeed;
         _speedModifier = 1.0f;
         _currentShotCooldown = _shotCooldown;
+        _objectRenderer = GetComponent<Renderer>();
+        _animator = GetComponent<Stage1BossAnimator>();
+        _audioSource = GetComponent<AudioSource>();
     }
 
     private void Start()
     {
         _submarine = SubmarineMovement.Instance.transform;
+        StartCoroutine(AmbientGrowl());
     }
 
     private void FixedUpdate()
     {
         ChangeState();
-        _navVolumeAgent._speed = _speed * _speedModifier;
+        if (CurrentState != Stage1BossStates.Pursuing)
+        {
+            _nextFleeRepathTime = 0f;
+        }
+
+        if (CurrentState != Stage1BossStates.Defensive)
+        {
+            _navVolumeAgent._speed = _speed * _speedModifier;
+        }
+        else
+        {
+            _navVolumeAgent._speed = _speed * (1 - (1 -_speedModifier) / 2);
+        }
+        
         if (CurrentState == Stage1BossStates.Patrolling)
         {
             PatrollingUpdate();
@@ -104,9 +134,12 @@ public class Stage1Boss : MonoBehaviour
                 bool foundAlly = false;
                 foreach (Stage1Boss member in _school.GetSchoolStage1Bosses())
                 {
-                    if (Vector3.Distance(transform.position, member.transform.position) <= _communicationDistance)
+                    if (member != this && Vector3.Distance(transform.position, member.transform.position) <= _communicationDistance)
                     {
                         member.CurrentState = Stage1BossStates.Pursuing;
+                        member._navVolumeAgent._freezeRotationX = true;
+                        member._navVolumeAgent._freezeRotationY = true;
+                        member._navVolumeAgent._freezeRotationZ = true;
                         foundAlly = true;
                     }
                 }
@@ -116,13 +149,19 @@ public class Stage1Boss : MonoBehaviour
                     CurrentState = Stage1BossStates.Fleeing;
                 }else{
                     CurrentState = Stage1BossStates.Pursuing;
+                    _navVolumeAgent._freezeRotationX = true;
+                    _navVolumeAgent._freezeRotationY = true;
+                    _navVolumeAgent._freezeRotationZ = true;
                 }
             }
         }else if (CurrentState == Stage1BossStates.Pursuing)
         {
-            if (subDistance > _looseDistance || Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)
+            if (subDistance > _looseDistance || (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)&& Vector3.Distance(transform.position, _currentPatrolTarget) < Vector3.Distance(_submarine.position, _currentPatrolTarget))
             {
                 CurrentState = Stage1BossStates.Patrolling;
+                _navVolumeAgent._freezeRotationX = false;
+                _navVolumeAgent._freezeRotationY = false;
+                _navVolumeAgent._freezeRotationZ = false;
             }
         }else if (CurrentState == Stage1BossStates.Fleeing)
         {
@@ -146,6 +185,9 @@ public class Stage1Boss : MonoBehaviour
                 if (subDistance <= _defensiveDistance)
                 {
                     CurrentState = Stage1BossStates.Defensive;
+                    _navVolumeAgent._freezeRotationX = true;
+                    _navVolumeAgent._freezeRotationY = true;
+                    _navVolumeAgent._freezeRotationZ = true;
                 }
                 else
                 {
@@ -159,9 +201,10 @@ public class Stage1Boss : MonoBehaviour
         }
         else if(CurrentState == Stage1BossStates.Defensive)
         {
-            if (subDistance > _looseDistance || Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)
+            if (subDistance > _looseDistance || (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)&& Vector3.Distance(transform.position, _currentPatrolTarget) < Vector3.Distance(_submarine.position, _currentPatrolTarget))
             {
                 CurrentState = Stage1BossStates.Patrolling;
+                _navVolumeAgent._rotationOffset.y = 0;
             }
         }
     }
@@ -173,6 +216,7 @@ public class Stage1Boss : MonoBehaviour
 
     private void PatrollingUpdate()
     {
+        _objectRenderer.material.color = Color.blue;
         _speedModifier = Mathf.Clamp(_speedModifier + Time.deltaTime * _speedRecoveryRate / 2, 0, 1f);
         _fish.SetDestination(_currentPatrolTarget);
         _fleeTime = Mathf.Clamp(_fleeTime - Time.deltaTime / 2, 0f, _fleeTime);
@@ -181,52 +225,158 @@ public class Stage1Boss : MonoBehaviour
 
     private void PursuingUpdate()
     {
+        _objectRenderer.material.color = Color.red;
+        //Debug.Log("Pursuing update");
         Vector3 direction = (transform.position - _submarine.position).normalized;
-        Vector3 destination = _submarine.position + direction * _defensiveDistance;
-        _fish.SetDestination(destination);
-        transform.LookAt(_submarine);
+        if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending)
+        {
+            _nextFleeRepathTime = Time.time + _fleeRepathInterval;
+            Vector3 destination = _submarine.position + direction * _defensiveDistance;
+            if (!_fish.SetDestination(destination))
+            {
+                Debug.Log("Ran into a problem with making the S1B backup");
+            }
+        }
+        
+        //transform.LookAt(_submarine);
+        
+        Quaternion targetRotation = Quaternion.LookRotation(-direction);
+
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+        
+        _navVolumeAgent._initialEuler = transform.rotation.eulerAngles;
+        
+        
         _currentShotCooldown = Mathf.Clamp(_currentShotCooldown - Time.deltaTime, 0f, _currentShotCooldown);
         if (_currentShotCooldown == 0f)
         {
-            GameObject projectile = Instantiate(_projectilePrefab, _projectileSpawn);
-            projectile.transform.SetParent(null);
-            projectile.transform.position = _projectileSpawn.position;
-            _currentShotCooldown = _shotCooldown;
+            StartCoroutine(FireProjectile());
         }
     }
 
     private void FleeingUpdate()
     {
+        _objectRenderer.material.color = Color.green;
         Vector3 direction = (transform.position - _submarine.position).normalized;
-        Vector3 destination = transform.position + direction * _fleeDistance;
-        _fish.SetDestination(destination);
+        // Vector3 destination = transform.position + direction * _fleeDistance;
+        if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending)
+        {
+            _nextFleeRepathTime = Time.time + _fleeRepathInterval;
+            Vector3 destination = transform.position + direction * _fleeDistance;
+            if (!_fish.SetDestination(destination))
+            {
+                Debug.Log("Ran into a problem with making the S1B backup");
+            }
+        }
         _fleeTime += Time.deltaTime;
     }
 
     private void TiringUpdate()
     {
+        _objectRenderer.material.color = Color.lightBlue;
         _speedModifier = Mathf.Clamp(_speedModifier - Time.deltaTime * _speedRecoveryRate, _minimumSpeedModifier, 1f);
         Vector3 direction = (transform.position - _submarine.position).normalized;
-        Vector3 destination = transform.position + direction * _fleeDistance;
-        _fish.SetDestination(destination);
+        if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending)
+        {
+            _nextFleeRepathTime = Time.time + _fleeRepathInterval;
+            Vector3 destination = transform.position + direction * _fleeDistance;
+            if (!_fish.SetDestination(destination))
+            {
+                Debug.Log("Ran into a problem with making the S1B backup");
+            }
+        }
+        _fleeTime += Time.deltaTime;
     }
 
     private void DefensiveUpdate()
     {
+        _objectRenderer.material.color = Color.orange;
         Vector3 direction = (transform.position - _submarine.position).normalized;
-        Vector3 destination = _submarine.position + direction * _defensiveDistance;
-        _fish.SetDestination(destination);
-        transform.LookAt(_submarine);
-        _currentShotCooldown = Mathf.Clamp(_currentShotCooldown - Time.deltaTime, 0f, _currentShotCooldown);
+        if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending && Vector3.Distance(transform.position, _submarine.position) < _defensiveDistance / 1.5f)
+        {
+            _nextFleeRepathTime = Time.time + _fleeRepathInterval;
+            Vector3 destination = _submarine.position + direction * _defensiveDistance / 1.5f;
+            if (!_fish.SetDestination(destination))
+            {
+                Debug.Log("Ran into a problem with making the S1B backup");
+            }
+        }
+        
+        Quaternion targetRotation = Quaternion.LookRotation(-direction);
+
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+        
+        _navVolumeAgent._initialEuler = transform.rotation.eulerAngles;
+        
+        _currentShotCooldown = Mathf.Clamp(_currentShotCooldown - 3 * Time.deltaTime, 0f, _currentShotCooldown);
         if (_currentShotCooldown == 0f)
         {
-            GameObject projectile = Instantiate(_projectilePrefab, _projectileSpawn);
-            projectile.transform.SetParent(null);
-            projectile.transform.position = _projectileSpawn.position;
-            _currentShotCooldown = _shotCooldown;
+            StartCoroutine(FireProjectile());
         }
     }
-    
+
+    private void OnDrawGizmos()
+    {
+        if (Application.isPlaying && _fish._debugFlags.ShowS1BDebugSpheres)
+        {
+            if (CurrentState == Stage1BossStates.Patrolling)
+            {
+                Gizmos.color = ChangeAlpha(Color.red, 0.25f);
+                Gizmos.DrawSphere(transform.position, _detectionDistance);
+                Gizmos.color = ChangeAlpha(Color.blue, 0.25f);
+                Gizmos.DrawSphere(transform.position, _communicationDistance);
+            }else if (CurrentState == Stage1BossStates.Pursuing)
+            {
+                Gizmos.color = ChangeAlpha(Color.green, 0.25f);
+                Gizmos.DrawSphere(transform.position, _looseDistance);
+                Gizmos.color = ChangeAlpha(Color.darkGreen, 0.25f);
+                Gizmos.DrawSphere(_currentPatrolTarget, _disengageDistance);
+            }else if (CurrentState == Stage1BossStates.Fleeing)
+            {
+                Gizmos.color = ChangeAlpha(Color.green, 0.25f);
+                Gizmos.DrawSphere(transform.position, _looseDistance);
+                Handles.Label(transform.position + Vector3.up * 10, (_timeTillTire - _fleeTime).ToString());
+                Handles.Label(transform.position + Vector3.up * 5, _speedModifier.ToString());
+            }else if (CurrentState == Stage1BossStates.Tiring)
+            {
+                Gizmos.color = ChangeAlpha(Color.green, 0.25f);
+                Gizmos.DrawSphere(transform.position, _looseDistance);
+                Gizmos.color = ChangeAlpha(Color.red, 0.25f);
+                Gizmos.DrawSphere(transform.position, _detectionDistance);
+                Handles.Label(transform.position + Vector3.up * 10, (_timeTillTire - _fleeTime).ToString());
+                Handles.Label(transform.position + Vector3.up * 5, _speedModifier.ToString());
+            }else if (CurrentState == Stage1BossStates.Defensive)
+            {
+                Gizmos.color = ChangeAlpha(Color.green, 0.25f);
+                Gizmos.DrawSphere(transform.position, _looseDistance);
+                Gizmos.color = ChangeAlpha(Color.darkGreen, 0.25f);
+                Gizmos.DrawSphere(_currentPatrolTarget, _disengageDistance);
+            }
+        }
+    }
+
+    private Color ChangeAlpha(Color color, float alpha)
+    {
+        return new Color(color.r, color.g, color.b, alpha);
+    }
+
+    private IEnumerator FireProjectile()
+    {
+        // Debug.Log("Tried to fire");
+        _currentShotCooldown = _shotCooldown;
+        _animator.Fire();
+        yield return new WaitForSeconds(_animator._jawOpeningDuration);
+        GameObject projectile = Instantiate(_projectilePrefab, _projectileSpawn);
+        projectile.transform.SetParent(null);
+        projectile.transform.position = _projectileSpawn.position;
+    }
+
+    private IEnumerator AmbientGrowl()
+    {
+        yield return new WaitForSeconds(Random.Range(_minAmbientGap, _maxAmbientGap));
+        _audioSource.PlayOneShot(_ambientGrowl);
+    }
+
     /*private void GoNextPoint()
     {
         if (_submarine != null || _points == null || _points.Length == 0)

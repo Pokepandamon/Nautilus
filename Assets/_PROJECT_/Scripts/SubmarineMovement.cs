@@ -219,6 +219,13 @@ public class SubmarineMovement : MonoBehaviour
             _currentFogColorDelta[1] = Mathf.Abs(_targetFogColor.g - _currentFogColor[1]) / _fogAdjustmentTime;
             _currentFogColorDelta[2] = Mathf.Abs(_targetFogColor.b - _currentFogColor[2]) / _fogAdjustmentTime;
             Debug.Log("Entered the Barnacle Garden");
+        }else if (other.CompareTag("Hurts"))
+        {
+            Debug.Log("Ow");
+            if(_submarineHealth != null){
+                _submarineHealth.TakeDamage(1);
+            }
+            Destroy(other.gameObject);
         }
     }
 
