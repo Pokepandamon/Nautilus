@@ -154,3 +154,4 @@ LightingData.asset     binary
 **/TerrainSplit/** binary
 *[Rr][Ee][Gg][Ii][Oo][Nn]* binary
 Stage1BossTest.asset filter=lfs diff=lfs merge=lfs -text
+MasterMapNavVolume.asset filter=lfs diff=lfs merge=lfs -text
