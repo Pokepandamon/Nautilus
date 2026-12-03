@@ -190,7 +190,7 @@ MonoBehaviour:
   _targetMoveThreshold: 1
   _nosePrefab: {fileID: 3890448506338263733, guid: 7a464607cc6d34980a8e0848ca6f299b, type: 3}
   _noseMount: {fileID: 5372373389988319462}
-  _noseSpeed: 5
+  _noseSpeed: 20
   _shootCooldown: 4
 --- !u!1 &6319335298407389286
 GameObject:
