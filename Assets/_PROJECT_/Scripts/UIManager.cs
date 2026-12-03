@@ -155,7 +155,7 @@ public class UIManager : MonoBehaviour
         _gameOverGroup = null;
         _heightWarningGroup = null;
 
-        if (SceneManager.GetActiveScene().name != "Master Map")
+        if (SceneManager.GetActiveScene().name != "Master Map" && SceneManager.GetActiveScene().name != "Stage 1 Boss")
         {
             return;
         }

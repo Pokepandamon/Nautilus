@@ -198,14 +198,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce8062d65cf886f43804078b1581819e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeAgent
-  <AgentType>k__BackingField: {fileID: 11400000, guid: 3443e49ddce354edc84bae0ee399dd4e, type: 2}
-  _speed: 3
+  <AgentType>k__BackingField: {fileID: 11400000, guid: ec160dfaf0fa24948b9106ee12dd684d, type: 2}
+  _speed: 15
   _angularSpeed: 360
   _rotationOffset: {x: 0, y: 0, z: 0}
   _freezeRotationX: 0
   _freezeRotationY: 0
   _freezeRotationZ: 0
   _isAvoidanceEnabled: 1
+  _initialEuler: {x: 0, y: 0, z: 0}
 --- !u!114 &2779131224334296747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -239,6 +240,7 @@ MonoBehaviour:
   - 0
   - 0
   _maxRoamDistance: 10
+  _roamTurnSpeed: 60
   _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
   _debugFlags: {fileID: 11400000, guid: bb70b872d8c4c0142b160ad4da45c50c, type: 2}
 --- !u!114 &1736449897909580353
@@ -263,6 +265,7 @@ MonoBehaviour:
   - {fileID: 7135349090261123432}
   - {fileID: 1060365972165691566}
   _packingRadius: 10
+  _arrivalRadius: 10
 --- !u!1 &5385542325928590580
 GameObject:
   m_ObjectHideFlags: 0

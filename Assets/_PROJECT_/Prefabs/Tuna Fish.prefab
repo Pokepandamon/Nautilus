@@ -337,6 +337,7 @@ MonoBehaviour:
   _freezeRotationY: 0
   _freezeRotationZ: 0
   _isAvoidanceEnabled: 1
+  _initialEuler: {x: 0, y: 0, z: 0}
 --- !u!114 &7461816428830181900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -408,7 +409,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0aebfac0a8b4d498981bc6eeb3e5620c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tuna
-  _distance: 5
+  _distance: 25
   _updateInterval: 1.5
 --- !u!1 &3395035949706231766
 GameObject:

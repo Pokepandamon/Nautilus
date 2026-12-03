@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -112,7 +113,7 @@ public class Harpoon : MonoBehaviour
 
         if (_reachedEnd)
         {
-            _ropeLength = Mathf.MoveTowards(_ropeLength, 0f, _retractSpeed * Time.fixedDeltaTime);
+            _ropeLength = Mathf.MoveTowards(_ropeLength, 0f, (_subUpgrades.Harpoon + 1) * _retractSpeed * Time.fixedDeltaTime);
             if (_ropeLength <= 0)
             {
                 CollectFish();
@@ -197,5 +198,13 @@ public class Harpoon : MonoBehaviour
         }
 
         _hookedFish = null;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Hurts"))
+        {
+            Destroy(gameObject);
+        }
     }
 }
