@@ -131,9 +131,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeAgent
   <AgentType>k__BackingField: {fileID: 11400000, guid: 3443e49ddce354edc84bae0ee399dd4e, type: 2}
-  _speed: 1
-  _angularSpeed: 180
-  _rotationOffset: {x: 90, y: 0, z: 0}
+  _speed: 2
+  _angularSpeed: 90
+  _rotationOffset: {x: 90, y: 180, z: 0}
   _freezeRotationX: 0
   _freezeRotationY: 0
   _freezeRotationZ: 0
@@ -192,6 +192,7 @@ MonoBehaviour:
   _noseMount: {fileID: 5372373389988319462}
   _noseSpeed: 20
   _shootCooldown: 4
+  _fleeDistance: 4
 --- !u!1 &6319335298407389286
 GameObject:
   m_ObjectHideFlags: 0

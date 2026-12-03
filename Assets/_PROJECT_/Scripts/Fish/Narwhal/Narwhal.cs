@@ -11,6 +11,7 @@ public class Narwhal : MonoBehaviour
     [SerializeField] private Transform _noseMount;
     [SerializeField] private float _noseSpeed = 10f;
     [SerializeField] private float _shootCooldown = 4f;
+    [SerializeField] private float _fleeDistance = 4f;
 
     private Fish _fish;
     private NavVolumeAgent _agent;
@@ -57,7 +58,7 @@ public class Narwhal : MonoBehaviour
 
             if (!_hasRequestedPath || targetMovement >= _targetMoveThreshold)
             {
-                RequestChasePath(targetPosition);
+                Flee();
             }
         }
 
@@ -77,7 +78,7 @@ public class Narwhal : MonoBehaviour
         _hasRequestedPath = false;
 
         if (_agent.NavVolumeSpace != null)
-            RequestChasePath(_submarine.transform.position);
+            Flee();
     }
 
     private void OnSubmarineLost()
@@ -87,14 +88,10 @@ public class Narwhal : MonoBehaviour
         _hasRequestedPath = false;
     }
 
-    private void RequestChasePath(Vector3 destination)
+    private void Flee()
     {
-        if (_submarine == null || _agent.NavVolumeSpace == null)
-            return;
-
-        _lastRequestedPosition = destination;
-        _hasRequestedPath = true;
-
+        Vector3 direction = (transform.position - _submarine.transform.position).normalized;
+        Vector3 destination = transform.position + direction * _fleeDistance;
         _fish.SetDestination(destination);
     }
 
