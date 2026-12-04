@@ -301,18 +301,20 @@ public class Fish : MonoBehaviour
     // random but sends you towards initial position over time
     private Vector3 GetAlmostRandomDestination()
     {
-        const float forwardBias = 0.5f;
-        Vector3 randomDir = UnityEngine.Random.insideUnitSphere * _maxRoamDistance;
-
         // undo the agents model rotation offset to get actual swimming direction
         Quaternion rotationOffset = Quaternion.Euler(_agent._rotationOffset);
-        Vector3 heading = transform.rotation * (Quaternion.Inverse(rotationOffset) * Vector3.forward);
-        randomDir += heading * (_maxRoamDistance * forwardBias);
+        Quaternion headingRotation = transform.rotation * Quaternion.Inverse(rotationOffset);
+
+        Vector3 localRandomDirection = UnityEngine.Random.insideUnitSphere;
+        localRandomDirection.z = Mathf.Abs(localRandomDirection.z);
 
         // bias towards initial position
-        Vector3 toInitial = (_initialPosition - transform.position).normalized;
-        randomDir += toInitial * UnityEngine.Random.Range(_minRoamDistance, _maxRoamDistance);
+        Vector3 directionToSpawn = (_initialPosition - transform.position).normalized;
+        Vector3 localDirectionToSpawn = Quaternion.Inverse(headingRotation) * directionToSpawn;
+        localDirectionToSpawn.z = Mathf.Max(0f, localDirectionToSpawn.z);
 
-        return transform.position + randomDir;
+        Vector3 localDirection = localRandomDirection + localDirectionToSpawn * UnityEngine.Random.value;
+        float distance = UnityEngine.Random.Range(_minRoamDistance, _maxRoamDistance);
+        return transform.position + headingRotation * (localDirection.normalized * distance);
     }
 }
