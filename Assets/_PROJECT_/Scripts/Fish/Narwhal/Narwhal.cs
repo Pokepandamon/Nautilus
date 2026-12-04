@@ -60,6 +60,7 @@ public class Narwhal : MonoBehaviour
     private void OnSubmarineDetected(GameObject submarine)
     {
         _fish.Mode = FishMode.Custom;
+        _agent._rotationOffset.y = 180f;
         _submarine = submarine.transform;
         _nextFleeRepathTime = Time.time;
     }
@@ -67,6 +68,7 @@ public class Narwhal : MonoBehaviour
     private void OnSubmarineLost()
     {
         _fish.Mode = FishMode.Roaming;
+        _agent._rotationOffset.y = 0f;
         _submarine = null;
     }
 
