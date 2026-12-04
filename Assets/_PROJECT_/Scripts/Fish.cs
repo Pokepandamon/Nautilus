@@ -22,6 +22,7 @@ public class Fish : MonoBehaviour
     [SerializeField] private float[] _detectionRadius = { 0, 0, 0, 0, 0, 0, 0 };
     [SerializeField] private float[] _harpoonDetectionRadius = { 0, 0, 0, 0, 0, 0, 0 };
     [SerializeField] private float _maxRoamDistance = 10f;
+    [SerializeField] private float _minRoamDistance = 5f;
     [SerializeField] private float _roamTurnSpeed = 60f;
     [SerializeField] private SubUpgrades _subUpgrades;
     [SerializeField] public DebugFlags _debugFlags;
@@ -300,11 +301,17 @@ public class Fish : MonoBehaviour
     // random but sends you towards initial position over time
     private Vector3 GetAlmostRandomDestination()
     {
+        const float forwardBias = 0.5f;
         Vector3 randomDir = UnityEngine.Random.insideUnitSphere * _maxRoamDistance;
+
+        // undo the agents model rotation offset to get actual swimming direction
+        Quaternion rotationOffset = Quaternion.Euler(_agent._rotationOffset);
+        Vector3 heading = transform.rotation * (Quaternion.Inverse(rotationOffset) * Vector3.forward);
+        randomDir += heading * (_maxRoamDistance * forwardBias);
 
         // bias towards initial position
         Vector3 toInitial = (_initialPosition - transform.position).normalized;
-        randomDir += toInitial * UnityEngine.Random.Range(0f, _maxRoamDistance);
+        randomDir += toInitial * UnityEngine.Random.Range(_minRoamDistance, _maxRoamDistance);
 
         return transform.position + randomDir;
     }
