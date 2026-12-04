@@ -1,6 +1,5 @@
 using UnityEngine;
 using NavVolume;
-using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Fish), typeof(NavVolumeAgent))]
 public class Narwhal : MonoBehaviour
@@ -32,12 +31,14 @@ public class Narwhal : MonoBehaviour
     {
         _fish.DetectedSubmarine += OnSubmarineDetected;
         _fish.LostSubmarine += OnSubmarineLost;
+        _fish.Hooked += OnFishHooked;
     }
 
     private void OnDisable()
     {
         _fish.DetectedSubmarine -= OnSubmarineDetected;
         _fish.LostSubmarine -= OnSubmarineLost;
+        _fish.Hooked -= OnFishHooked;
     }
 
     private void Update()
@@ -85,6 +86,21 @@ public class Narwhal : MonoBehaviour
         _fish.Mode = FishMode.Roaming;
         _submarine = null;
         _hasRequestedPath = false;
+    }
+
+    private void OnFishHooked()
+    {
+        // remove hurts from the narwhal's nose when hooked
+        if (_noseMount != null)
+        {
+            foreach (Transform child in _noseMount)
+            {
+                if (child.CompareTag("Hurts"))
+                {
+                    child.tag = "Untagged";
+                }
+            }
+        }
     }
 
     private void RequestChasePath(Vector3 destination)
