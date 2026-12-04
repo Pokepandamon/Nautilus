@@ -1,12 +1,10 @@
 using UnityEngine;
 using NavVolume;
-using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Fish), typeof(NavVolumeAgent))]
 public class Narwhal : MonoBehaviour
 {
     [SerializeField] private float _pathUpdateInterval = 2f;
-    [SerializeField] private float _targetMoveThreshold = 3f;
     [SerializeField] private GameObject _nosePrefab;
     [SerializeField] private Transform _noseMount;
     [SerializeField] private float _noseSpeed = 10f;
@@ -15,11 +13,9 @@ public class Narwhal : MonoBehaviour
 
     private Fish _fish;
     private NavVolumeAgent _agent;
-    private GameObject _submarine;
+    private Transform _submarine;
 
-    private float _pathTimer;
-    private Vector3 _lastRequestedPosition;
-    private bool _hasRequestedPath;
+    private float _nextFleeRepathTime;
     private float _lastShotTime = 0f;
     private float _noseLifetime = 5f;
 
@@ -43,27 +39,18 @@ public class Narwhal : MonoBehaviour
 
     private void Update()
     {
-        if (_fish.Mode != FishMode.Custom || _submarine == null || _agent.NavVolumeSpace == null)
+        if (_fish.Mode != FishMode.Custom || _submarine == null || _agent.NavVolumeSpace == null || _fish.IsHooked)
             return;
 
-        _pathTimer += Time.deltaTime;
-
-        if (_pathTimer >= _pathUpdateInterval)
+        if (Time.time >= _nextFleeRepathTime)
         {
-            _pathTimer = 0f;
-
-            Vector3 targetPosition = _submarine.transform.position;
-            float targetMovement =
-                Vector3.Distance(targetPosition, _lastRequestedPosition);
-
-            if (!_hasRequestedPath || targetMovement >= _targetMoveThreshold)
-            {
-                Flee();
-            }
+            Vector3 direction = (transform.position - _submarine.position).normalized;
+            Vector3 destination = transform.position + direction * _fleeDistance;
+            _fish.SetDestination(destination);
+            _nextFleeRepathTime = Time.time + _pathUpdateInterval;
         }
 
-
-        if (Time.time - _lastShotTime >= _shootCooldown && !_fish.IsHooked)
+        if (Time.time - _lastShotTime >= _shootCooldown)
         {
             ShootNose();
             _lastShotTime = Time.time;
@@ -73,26 +60,14 @@ public class Narwhal : MonoBehaviour
     private void OnSubmarineDetected(GameObject submarine)
     {
         _fish.Mode = FishMode.Custom;
-        _submarine = submarine;
-        _pathTimer = 0f;
-        _hasRequestedPath = false;
-
-        if (_agent.NavVolumeSpace != null)
-            Flee();
+        _submarine = submarine.transform;
+        _nextFleeRepathTime = Time.time;
     }
 
     private void OnSubmarineLost()
     {
         _fish.Mode = FishMode.Roaming;
         _submarine = null;
-        _hasRequestedPath = false;
-    }
-
-    private void Flee()
-    {
-        Vector3 direction = (transform.position - _submarine.transform.position).normalized;
-        Vector3 destination = transform.position + direction * _fleeDistance;
-        _fish.SetDestination(destination);
     }
 
     private void ShootNose()
