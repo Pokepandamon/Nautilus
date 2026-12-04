@@ -131,13 +131,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeAgent
   <AgentType>k__BackingField: {fileID: 11400000, guid: 3443e49ddce354edc84bae0ee399dd4e, type: 2}
-  _speed: 1
-  _angularSpeed: 180
+  _speed: 2
+  _angularSpeed: 90
   _rotationOffset: {x: 90, y: 0, z: 0}
   _freezeRotationX: 0
   _freezeRotationY: 0
   _freezeRotationZ: 0
   _isAvoidanceEnabled: 1
+  _initialEuler: {x: 0, y: 0, z: 0}
 --- !u!114 &5179632407321166798
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -187,11 +188,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Narwhal
   _pathUpdateInterval: 1
-  _targetMoveThreshold: 1
   _nosePrefab: {fileID: 3890448506338263733, guid: 7a464607cc6d34980a8e0848ca6f299b, type: 3}
   _noseMount: {fileID: 5372373389988319462}
-  _noseSpeed: 5
+  _noseSpeed: 20
   _shootCooldown: 4
+  _fleeDistance: 4
 --- !u!1 &6319335298407389286
 GameObject:
   m_ObjectHideFlags: 0
@@ -241,10 +242,6 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8441614436978233268, guid: 7a464607cc6d34980a8e0848ca6f299b, type: 3}
-      propertyPath: m_IsTrigger
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8441614436978233268, guid: 7a464607cc6d34980a8e0848ca6f299b, type: 3}
       propertyPath: m_ProvidesContacts
       value: 0
       objectReference: {fileID: 0}
@@ -260,7 +257,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 258328274149382306, guid: 7a464607cc6d34980a8e0848ca6f299b, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
