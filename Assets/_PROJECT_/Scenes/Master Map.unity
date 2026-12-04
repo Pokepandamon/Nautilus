@@ -15667,7 +15667,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeSpace
   _priority: 0
   _agentType: {fileID: 11400000, guid: 3443e49ddce354edc84bae0ee399dd4e, type: 2}
-  _rootSize: 2048
+  _rootSize: 1000
   _numLayers: 10
   _collisionMask:
     serializedVersion: 2
@@ -15683,7 +15683,7 @@ Transform:
   m_GameObject: {fileID: 1403311565}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 500, y: 300, z: 500}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -21171,9 +21171,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d966747b1791e2e45a93abf430b86217, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeSpace
-  _priority: 0
+  _priority: 1
   _agentType: {fileID: 11400000, guid: ec160dfaf0fa24948b9106ee12dd684d, type: 2}
-  _rootSize: 2048
+  _rootSize: 1000
   _numLayers: 10
   _collisionMask:
     serializedVersion: 2
@@ -21189,7 +21189,7 @@ Transform:
   m_GameObject: {fileID: 1891653549}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 500, y: 300, z: 500}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

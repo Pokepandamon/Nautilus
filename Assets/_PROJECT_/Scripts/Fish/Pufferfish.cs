@@ -6,11 +6,12 @@ public class Pufferfish : MonoBehaviour
     // Fields
     [SerializeField] private float _puffSize;
     [SerializeField] private float _puffSpeed = 5f;
+    [SerializeField] private Transform _spikeySide;
 
     private Fish _fish;
     private Vector3 _initialScale;
     private Vector3 _targetScale;
-
+    
     // Properties
 
     // Events / Delegates
@@ -19,7 +20,7 @@ public class Pufferfish : MonoBehaviour
     private void Awake()
     {
         _fish = GetComponent<Fish>();
-        _initialScale = transform.localScale;
+        _initialScale = _spikeySide.localScale;
         _targetScale = _initialScale;
     }
 
@@ -38,7 +39,7 @@ public class Pufferfish : MonoBehaviour
     private void Update()
     {
         float t = 1f - Mathf.Exp(-_puffSpeed * Time.deltaTime);
-        transform.localScale = Vector3.Lerp(transform.localScale, _targetScale, t);
+        _spikeySide.localScale = Vector3.Lerp(_spikeySide.localScale, _targetScale, t);
     }
 
     // Public Methods

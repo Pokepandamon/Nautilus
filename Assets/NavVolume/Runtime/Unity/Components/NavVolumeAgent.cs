@@ -104,7 +104,7 @@ namespace NavVolume
 
         List<Vector3> _rawWaypoints = new();
 
-        int _currentWaypointIndex;
+        public int _currentWaypointIndex;
 
         PathResult? _lastPath;
 

@@ -81,10 +81,27 @@ public class Fish : MonoBehaviour
         {
             arrivalDistance = 10f;
         }
+        
+        if (_agent.RawWaypoints.Count > _agent.CurrentWaypointIndex + 1)
+        {
+            Vector3 currentWaypoint = _agent.RawWaypoints[_agent.CurrentWaypointIndex];
+            Vector3 nextWaypoint = _agent.RawWaypoints[_agent.CurrentWaypointIndex + 1];
+                
+            if (Vector3.Distance(currentWaypoint, nextWaypoint) >
+                Vector3.Distance(transform.position, nextWaypoint))
+            {
+                Debug.Log("Oop you should get a new computer");
+                _agent._currentWaypointIndex += 1;
+            }
+        }
 
         if (_hasDestination && Vector3.Distance(transform.position, _lastDestination) < arrivalDistance)
         {
             // Debug.Log("We reached it. Should we have?");
+            /*if (GetComponent<Tuna>() != null && Mode == FishMode.Custom)
+            {
+                Debug.Log("should not be here");
+            }*/
             _hasDestination = false;
             DestinationReached?.Invoke();
         }
@@ -261,7 +278,7 @@ public class Fish : MonoBehaviour
                 DetectedSubmarine?.Invoke(SubmarineMovement.Instance.gameObject);
             }
         }
-        else if (IsSubmarineDetected)
+        else if (IsSubmarineDetected && Vector3.Magnitude(SubmarineMovement.Instance.transform.position - transform.position) > radius * 1.5f)
         {
             IsSubmarineDetected = false;
             LostSubmarine?.Invoke();

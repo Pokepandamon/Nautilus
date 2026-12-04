@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: SubUpgrades
   m_EditorClassIdentifier: Assembly-CSharp::SubUpgrades
   Speed: 2
-  Stealth: 2
-  Harpoon: 2
+  Stealth: 0
+  Harpoon: 0
