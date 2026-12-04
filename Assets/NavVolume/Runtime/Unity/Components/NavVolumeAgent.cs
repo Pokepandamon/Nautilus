@@ -32,7 +32,7 @@ namespace NavVolume
 
         [Tooltip("Local rotation offset in degrees applied after facing the movement direction.")]
         [SerializeField]
-        Vector3 _rotationOffset;
+        public Vector3 _rotationOffset;
 
         [SerializeField]
         internal bool _freezeRotationX;
@@ -72,7 +72,7 @@ namespace NavVolume
 
         int _spaceIndex = -1;
 
-        Vector3 _initialEuler;
+        public Vector3 _initialEuler;
 
         NavVolumeSpace _navVolumeSpace;
 
@@ -119,6 +119,8 @@ namespace NavVolume
         internal IReadOnlyList<Vector3> RawWaypoints => _rawWaypoints;
 
         internal int CurrentWaypointIndex => _currentWaypointIndex;
+
+        public bool IsPathPending => _pathCts != null;
 
         internal bool HasActivePath => _currentWaypointIndex < _smoothedWaypoints.Count;
 

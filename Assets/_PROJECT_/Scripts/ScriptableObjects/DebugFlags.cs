@@ -4,4 +4,5 @@ using UnityEngine;
 public class DebugFlags : ScriptableObject
 {
     public bool ShowDetectionRadiusSpheres;
+    public bool ShowS1BDebugSpheres;
 }

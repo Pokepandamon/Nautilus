@@ -6,7 +6,8 @@ using UnityEngine;
 public enum FishMode
 {
     Custom,
-    Roaming
+    Roaming,
+    S1BLeader
 }
 
 [RequireComponent(typeof(NavVolumeAgent))]
@@ -23,7 +24,7 @@ public class Fish : MonoBehaviour
     [SerializeField] private float _maxRoamDistance = 10f;
     [SerializeField] private float _roamTurnSpeed = 60f;
     [SerializeField] private SubUpgrades _subUpgrades;
-    [SerializeField] private DebugFlags _debugFlags;
+    [SerializeField] public DebugFlags _debugFlags;
 
     private NavVolumeAgent _agent;
     private Rigidbody _rb;
@@ -76,8 +77,14 @@ public class Fish : MonoBehaviour
             ? Mathf.Max(1f, _agent.MovementLookAheadDistance)
             : 1f;
 
+        if (Mode == FishMode.S1BLeader)
+        {
+            arrivalDistance = 10f;
+        }
+
         if (_hasDestination && Vector3.Distance(transform.position, _lastDestination) < arrivalDistance)
         {
+            // Debug.Log("We reached it. Should we have?");
             _hasDestination = false;
             DestinationReached?.Invoke();
         }

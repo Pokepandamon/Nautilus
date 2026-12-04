@@ -11,6 +11,7 @@ public class Stage1BossSchool : MonoBehaviour
     [SerializeField] private Transform[] _points;
     [SerializeField] private GameObject[] _members;
     [SerializeField] private float _packingRadius;
+    [SerializeField] private float _arrivalRadius;
 
     private Fish _fish;
     private Transform _submarine;
@@ -18,6 +19,7 @@ public class Stage1BossSchool : MonoBehaviour
     private Stage1Boss[] _memberBoss;
     private Fish[] _memberFish;
     private Vector3[] _currentOffsets;
+    private Vector3[] _currentCurrentOffsets;
 
     // Properties
 
@@ -37,11 +39,17 @@ public class Stage1BossSchool : MonoBehaviour
 
         // 5 is a place holder for how close we want them
         _currentOffsets = PackMinVolume(_members.Length + 1, _packingRadius).ToArray()[1..];
+        _currentCurrentOffsets = new Vector3[_memberFish.Length];
         
         _currentPoint = (_currentPoint + 1) % _points.Length;
+        //Plane pathNormalPlane = new Plane(_points[_currentPoint].position - transform.position, 0);
+        Quaternion planeRotation = Quaternion.LookRotation(_points[_currentPoint].position - transform.position, Vector3.up);
+        //Debug.Log(planeRotation);
         for (int i = 0; i < _members.Length; i++)
         {
-            _memberBoss[i].SetPatrolTarget(_currentOffsets[i] + _points[_currentPoint].position);
+            _currentCurrentOffsets[i] = planeRotation * _currentOffsets[i];
+            // Debug.Log(_currentOffsets[i] + " -> " + _currentCurrentOffsets[i]);
+            _memberBoss[i].SetPatrolTarget(_currentCurrentOffsets[i] + _points[_currentPoint].position);
         }
     }
 
@@ -74,10 +82,12 @@ public class Stage1BossSchool : MonoBehaviour
     {
         if (_currentOffsets != null)
         {
-            foreach (Vector3 schoolTarget in _currentOffsets)
+            foreach (Vector3 schoolTarget in _currentCurrentOffsets)
             {
                 //Debug.Log("Tried placing at " + (schoolTarget + _points[_currentPoint].position));
-                Gizmos.DrawWireSphere(schoolTarget + _points[_currentPoint].position, 0.5f);
+                Gizmos.color = Color.green;
+                Gizmos.DrawWireSphere(schoolTarget + _points[_currentPoint].position, _arrivalRadius);
+                Gizmos.color = Color.white;
             }   
         }
     }
@@ -93,6 +103,7 @@ public class Stage1BossSchool : MonoBehaviour
     {
         if (_submarine != null || _points == null || _points.Length == 0)
         {
+            Debug.Log("This means something went wrong specifically: " + (_submarine != null) + " " + (_points == null) + " " + _points.Length);
             return;
         }
 
@@ -101,13 +112,14 @@ public class Stage1BossSchool : MonoBehaviour
 
     private IEnumerator WaitForTheSchool()
     {
+        Debug.Log("Started waiting for the school");
         bool allInPosition = false;
         while (!allInPosition)
         {
             bool anyNotInPosition = false;
             for (int i = 0; i < _members.Length; i++)
             {
-                if (_memberBoss[i].CurrentState == Stage1Boss.Stage1BossStates.Patrolling && Vector3.Distance(_members[i].transform.position, _currentOffsets[i] + _points[_currentPoint].position) >= 1f)
+                if (_memberBoss[i] != null && _memberBoss[i].CurrentState == Stage1Boss.Stage1BossStates.Patrolling && Vector3.Distance(_members[i].transform.position, _currentCurrentOffsets[i] + _points[_currentPoint].position) >= _arrivalRadius)
                 {
                     anyNotInPosition = true;
                     //Debug.Log("Stuck waiting for a group member. It was " + Vector3.Distance(_members[i].transform.position, _memberFish[i].GetLastDestination()) + " away");
@@ -126,9 +138,12 @@ public class Stage1BossSchool : MonoBehaviour
         }
         
         _currentPoint = (_currentPoint + 1) % _points.Length;
+        Quaternion planeRotation = Quaternion.LookRotation(_points[_currentPoint].position - transform.position, Vector3.up);
+        // Debug.Log(planeRotation);
         for (int i = 0; i < _members.Length; i++)
         {
-            _memberBoss[i].SetPatrolTarget(_currentOffsets[i] + _points[_currentPoint].position);
+            _currentCurrentOffsets[i] = planeRotation * _currentOffsets[i];
+            _memberBoss[i].SetPatrolTarget(_currentCurrentOffsets[i] + _points[_currentPoint].position);
         }
     }
     

@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: DebugFlags
   m_EditorClassIdentifier: Assembly-CSharp::DebugFlags
   ShowDetectionRadiusSpheres: 0
+  ShowS1BDebugSpheres: 1
