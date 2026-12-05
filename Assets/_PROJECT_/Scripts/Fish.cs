@@ -195,7 +195,7 @@ public class Fish : MonoBehaviour
 
     public bool SetDestination(Vector3 destination)
     {
-        if (IsHooked) return false;
+        if (IsHooked || !_agent.isActiveAndEnabled) return false;
 
         NavVolumeSpace space = _agent.NavVolumeSpace;
 
