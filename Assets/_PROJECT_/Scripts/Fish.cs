@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using NavVolume;
 using UnityEngine;
 
@@ -24,6 +25,7 @@ public class Fish : MonoBehaviour
     [SerializeField] private float _maxRoamDistance = 10f;
     [SerializeField] private float _minRoamDistance = 5f;
     [SerializeField] private float _roamTurnSpeed = 60f;
+    [SerializeField] private bool _sleepWhenNotVisible = true;
     [SerializeField] private SubUpgrades _subUpgrades;
     [SerializeField] public DebugFlags _debugFlags;
 
@@ -58,6 +60,11 @@ public class Fish : MonoBehaviour
         _agent.MovementTurnSpeed = Mode == FishMode.Roaming ? _roamTurnSpeed : 0f;
     }
 
+    private void Start()
+    {
+        StartCoroutine(DisableWhenFar());
+    }
+
     private void Update()
     {
         if (_agent.NavVolumeSpace == null)
@@ -82,12 +89,12 @@ public class Fish : MonoBehaviour
         {
             arrivalDistance = 10f;
         }
-        
+
         if (_agent.RawWaypoints.Count > _agent.CurrentWaypointIndex + 1)
         {
             Vector3 currentWaypoint = _agent.RawWaypoints[_agent.CurrentWaypointIndex];
             Vector3 nextWaypoint = _agent.RawWaypoints[_agent.CurrentWaypointIndex + 1];
-                
+
             if (Vector3.Distance(currentWaypoint, nextWaypoint) >
                 Vector3.Distance(transform.position, nextWaypoint))
             {
@@ -279,7 +286,8 @@ public class Fish : MonoBehaviour
                 DetectedSubmarine?.Invoke(SubmarineMovement.Instance.gameObject);
             }
         }
-        else if (IsSubmarineDetected && Vector3.Magnitude(SubmarineMovement.Instance.transform.position - transform.position) > radius * 1.5f)
+        else if (IsSubmarineDetected &&
+                 Vector3.Magnitude(SubmarineMovement.Instance.transform.position - transform.position) > radius * 1.5f)
         {
             IsSubmarineDetected = false;
             LostSubmarine?.Invoke();
@@ -333,5 +341,41 @@ public class Fish : MonoBehaviour
         Vector3 localDirection = localRandomDirection + localDirectionToSpawn * UnityEngine.Random.value;
         float distance = UnityEngine.Random.Range(_minRoamDistance, _maxRoamDistance);
         return transform.position + headingRotation * (localDirection.normalized * distance);
+    }
+
+    private IEnumerator DisableWhenFar()
+    {
+        while (true)
+        {
+            if (IsHooked)
+            {
+                enabled = true;
+                _agent.enabled = false;
+            }
+            else if (_sleepWhenNotVisible && !IsVisibleToSub())
+            {
+                enabled = false;
+                _agent.enabled = false;
+            }
+            else
+            {
+                enabled = true;
+                _agent.enabled = true;
+            }
+
+            yield return new WaitForSeconds(1f);
+        }
+    }
+
+    private bool IsVisibleToSub()
+    {
+        // reverse exponential squared fog
+        const float remainingObjectColor = 0.05f;
+        float fogDensity = RenderSettings.fogDensity;
+        float fogDistance = RenderSettings.fog && fogDensity > 0f
+            ? Mathf.Sqrt(-Mathf.Log(remainingObjectColor)) / fogDensity
+            : Mathf.Infinity;
+
+        return Vector3.Distance(SubmarineMovement.Instance.transform.position, transform.position) < fogDistance;
     }
 }
