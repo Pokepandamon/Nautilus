@@ -20136,7 +20136,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryManager
   fishBag: []
   maxBagCapacity: 5
-  playerCoins: 0
+  playerCoins: 500
 --- !u!4 &1912335319
 Transform:
   m_ObjectHideFlags: 0
