@@ -16117,6 +16117,30 @@ PrefabInstance:
       propertyPath: '_fogValues.Array.data[1]'
       value: 0.03
       objectReference: {fileID: 0}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogColors.Array.data[0].b
+      value: 0.42745098
+      objectReference: {fileID: 0}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogColors.Array.data[0].g
+      value: 0.09411765
+      objectReference: {fileID: 0}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogColors.Array.data[0].r
+      value: 0.09411765
+      objectReference: {fileID: 0}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogColors.Array.data[1].b
+      value: 0.0627451
+      objectReference: {fileID: 0}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogColors.Array.data[1].g
+      value: 0.24705882
+      objectReference: {fileID: 0}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogColors.Array.data[1].r
+      value: 0.023529412
+      objectReference: {fileID: 0}
     - target: {fileID: 6463232538905686888, guid: b22a1a7344978424b862613745bed830, type: 3}
       propertyPath: m_Name
       value: Submarine
@@ -17747,6 +17771,7 @@ GameObject:
   - component: {fileID: 1598765864}
   - component: {fileID: 1598765863}
   - component: {fileID: 1598765862}
+  - component: {fileID: 1598765865}
   m_Layer: 0
   m_Name: Stage2Transition
   m_TagString: Untagged
@@ -17784,7 +17809,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -17847,6 +17872,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1598765860}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1598765865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1598765860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 957b8e19367604d0c9572edb12694969, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CaveEntrance
+  targetSceneName: Mecha Orca Cave
 --- !u!4 &1599309353 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9132606891566556987, guid: b22a1a7344978424b862613745bed830, type: 3}
