@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using NavVolume;
 using UnityEngine;
 
@@ -6,7 +7,8 @@ using UnityEngine;
 public enum FishMode
 {
     Custom,
-    Roaming
+    Roaming,
+    S1BLeader
 }
 
 [RequireComponent(typeof(NavVolumeAgent))]
@@ -21,9 +23,11 @@ public class Fish : MonoBehaviour
     [SerializeField] private float[] _detectionRadius = { 0, 0, 0, 0, 0, 0, 0 };
     [SerializeField] private float[] _harpoonDetectionRadius = { 0, 0, 0, 0, 0, 0, 0 };
     [SerializeField] private float _maxRoamDistance = 10f;
+    [SerializeField] private float _minRoamDistance = 5f;
     [SerializeField] private float _roamTurnSpeed = 60f;
+    [SerializeField] private bool _sleepWhenNotVisible = true;
     [SerializeField] private SubUpgrades _subUpgrades;
-    [SerializeField] private DebugFlags _debugFlags;
+    [SerializeField] public DebugFlags _debugFlags;
 
     private NavVolumeAgent _agent;
     private Rigidbody _rb;
@@ -56,6 +60,11 @@ public class Fish : MonoBehaviour
         _agent.MovementTurnSpeed = Mode == FishMode.Roaming ? _roamTurnSpeed : 0f;
     }
 
+    private void Start()
+    {
+        StartCoroutine(DisableWhenFar());
+    }
+
     private void Update()
     {
         if (_agent.NavVolumeSpace == null)
@@ -76,8 +85,42 @@ public class Fish : MonoBehaviour
             ? Mathf.Max(1f, _agent.MovementLookAheadDistance)
             : 1f;
 
+        if (Mode == FishMode.S1BLeader)
+        {
+            arrivalDistance = 10f;
+        }
+
+        /*if (_agent.SmoothedWaypoints.Count > _agent.CurrentWaypointIndex + 1)
+        {
+            Vector3 currentWaypoint = _agent.SmoothedWaypoints[_agent._currentWaypointIndex];
+            Vector3 nextWaypoint = _agent.SmoothedWaypoints[_agent.CurrentWaypointIndex + 1];
+
+            while (Vector3.Distance(currentWaypoint, nextWaypoint) >
+                Vector3.Distance(transform.position, nextWaypoint))
+            {
+                Debug.Log("Oop you should get a new computer (" + _agent._currentWaypointIndex + "/" + _agent.SmoothedWaypoints.Count + ")");
+                _agent._currentWaypointIndex += 1;
+
+                if (_agent.SmoothedWaypoints.Count > _agent.CurrentWaypointIndex + 1)
+                {
+                    currentWaypoint = _agent.SmoothedWaypoints[_agent.CurrentWaypointIndex];
+                    nextWaypoint = _agent.SmoothedWaypoints[_agent.CurrentWaypointIndex + 1];
+                }
+                else
+                {
+                    Debug.Log("Dude really?");
+                    nextWaypoint = currentWaypoint;
+                }
+            }
+        }*/
+
         if (_hasDestination && Vector3.Distance(transform.position, _lastDestination) < arrivalDistance)
         {
+            // Debug.Log("We reached it. Should we have?");
+            /*if (GetComponent<Tuna>() != null && Mode == FishMode.Custom)
+            {
+                Debug.Log("should not be here");
+            }*/
             _hasDestination = false;
             DestinationReached?.Invoke();
         }
@@ -163,7 +206,7 @@ public class Fish : MonoBehaviour
 
     public bool SetDestination(Vector3 destination)
     {
-        if (IsHooked) return false;
+        if (IsHooked || !_agent.isActiveAndEnabled) return false;
 
         NavVolumeSpace space = _agent.NavVolumeSpace;
 
@@ -254,7 +297,8 @@ public class Fish : MonoBehaviour
                 DetectedSubmarine?.Invoke(SubmarineMovement.Instance.gameObject);
             }
         }
-        else if (IsSubmarineDetected)
+        else if (IsSubmarineDetected &&
+                 Vector3.Magnitude(SubmarineMovement.Instance.transform.position - transform.position) > radius * 1.5f)
         {
             IsSubmarineDetected = false;
             LostSubmarine?.Invoke();
@@ -293,12 +337,56 @@ public class Fish : MonoBehaviour
     // random but sends you towards initial position over time
     private Vector3 GetAlmostRandomDestination()
     {
-        Vector3 randomDir = UnityEngine.Random.insideUnitSphere * _maxRoamDistance;
+        // undo the agents model rotation offset to get actual swimming direction
+        Quaternion rotationOffset = Quaternion.Euler(_agent._rotationOffset);
+        Quaternion headingRotation = transform.rotation * Quaternion.Inverse(rotationOffset);
+
+        Vector3 localRandomDirection = UnityEngine.Random.insideUnitSphere;
+        localRandomDirection.z = Mathf.Abs(localRandomDirection.z);
 
         // bias towards initial position
-        Vector3 toInitial = (_initialPosition - transform.position).normalized;
-        randomDir += toInitial * UnityEngine.Random.Range(0f, _maxRoamDistance);
+        Vector3 directionToSpawn = (_initialPosition - transform.position).normalized;
+        Vector3 localDirectionToSpawn = Quaternion.Inverse(headingRotation) * directionToSpawn;
+        localDirectionToSpawn.z = Mathf.Max(0f, localDirectionToSpawn.z);
 
-        return transform.position + randomDir;
+        Vector3 localDirection = localRandomDirection + localDirectionToSpawn * UnityEngine.Random.value;
+        float distance = UnityEngine.Random.Range(_minRoamDistance, _maxRoamDistance);
+        return transform.position + headingRotation * (localDirection.normalized * distance);
+    }
+
+    private IEnumerator DisableWhenFar()
+    {
+        while (true)
+        {
+            if (IsHooked)
+            {
+                enabled = true;
+                _agent.enabled = false;
+            }
+            else if (_sleepWhenNotVisible && !IsVisibleToSub())
+            {
+                enabled = false;
+                _agent.enabled = false;
+            }
+            else
+            {
+                enabled = true;
+                _agent.enabled = true;
+            }
+
+            yield return new WaitForSeconds(1f);
+        }
+    }
+
+    private bool IsVisibleToSub()
+    {
+        // reverse exponential squared fog
+        const float remainingObjectColor = 0.05f;
+        float fogDensity = RenderSettings.fogDensity;
+        float fogDistance = RenderSettings.fog && fogDensity > 0f
+            ? Mathf.Sqrt(-Mathf.Log(remainingObjectColor)) / fogDensity
+            : Mathf.Infinity;
+
+        return Vector3.Distance(SubmarineMovement.Instance.transform.position, transform.position) < fogDistance;
     }
 }

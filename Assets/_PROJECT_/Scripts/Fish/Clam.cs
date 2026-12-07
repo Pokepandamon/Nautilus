@@ -71,7 +71,7 @@ public class Clam : MonoBehaviour
                 //Debug.Log("Nothing in between ");
                 if (_fish.Collect())
                 {
-                    Destroy(_clamParent);
+                    Destroy(gameObject);
                 }
             }
         }

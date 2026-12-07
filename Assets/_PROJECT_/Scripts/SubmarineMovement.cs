@@ -1,7 +1,3 @@
-
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,7 +12,7 @@ public class SubmarineMovement : MonoBehaviour
     [SerializeField] private Transform _harpoonSpawn;
     [SerializeField] private SubUpgrades _subUpgrades;
     [SerializeField] private float[] _speedUpgrades;
-    
+
     // 0: Kelp
     // 1: Sandy Dunes
     // 2: Barnacle Gardens
@@ -36,6 +32,7 @@ public class SubmarineMovement : MonoBehaviour
 
     private GameObject _currentHarpoon;
     private GameObject _currentHarpoonSource;
+    private GameObject _currentHarpoonPoint;
 
     public static SubmarineMovement Instance;
 
@@ -47,7 +44,7 @@ public class SubmarineMovement : MonoBehaviour
     private float[] _currentFogColor = new float[3];
     private Color _targetFogColor;
     private float[] _currentFogColorDelta = new float[3];
-    
+
     // Properties
 
     // Events / Delegates
@@ -115,7 +112,7 @@ public class SubmarineMovement : MonoBehaviour
 
         if (_netAction.WasPressedThisFrame())
         {
-            Instantiate(_netPrefab, _netSpawn);
+            Destroy(Instantiate(_netPrefab, _netSpawn), 5f);
         }
 
         if (_harpoonAction.WasPressedThisFrame() && _currentHarpoon == null)
@@ -130,25 +127,36 @@ public class SubmarineMovement : MonoBehaviour
                 _currentHarpoon.GetComponent<Harpoon>().GetRopeSource();
 
             _currentHarpoonSource.transform.SetParent(_harpoonSpawn);
+
+            _currentHarpoonPoint = _currentHarpoon.transform.GetChild(0).gameObject;
         }
 
-        _currentFogDensity = _targetFogDensity - _currentFogDensity > 0 ? Mathf.Clamp(_currentFogDensity + _currentFogDensityDelta * Time.deltaTime, _currentFogDensity, _targetFogDensity) : Mathf.Clamp(_currentFogDensity - _currentFogDensityDelta * Time.deltaTime, _targetFogDensity, _currentFogDensity);
+        _currentFogDensity = _targetFogDensity - _currentFogDensity > 0
+            ? Mathf.Clamp(_currentFogDensity + _currentFogDensityDelta * Time.deltaTime, _currentFogDensity,
+                _targetFogDensity)
+            : Mathf.Clamp(_currentFogDensity - _currentFogDensityDelta * Time.deltaTime, _targetFogDensity,
+                _currentFogDensity);
         _currentFogColor[0] = _targetFogColor.r - _currentFogColor[0] > 0
-            ? Mathf.Clamp(_currentFogColor[0] + _currentFogColorDelta[0] * Time.deltaTime, _currentFogColor[0], _targetFogColor.r)
-            : Mathf.Clamp(_currentFogColor[0] - _currentFogColorDelta[0] * Time.deltaTime, _targetFogColor.r, _currentFogColor[0]);
+            ? Mathf.Clamp(_currentFogColor[0] + _currentFogColorDelta[0] * Time.deltaTime, _currentFogColor[0],
+                _targetFogColor.r)
+            : Mathf.Clamp(_currentFogColor[0] - _currentFogColorDelta[0] * Time.deltaTime, _targetFogColor.r,
+                _currentFogColor[0]);
         _currentFogColor[1] = _targetFogColor.g - _currentFogColor[1] > 0
-            ? Mathf.Clamp(_currentFogColor[1] + _currentFogColorDelta[1] * Time.deltaTime, _currentFogColor[1], _targetFogColor.g)
-            : Mathf.Clamp(_currentFogColor[1] - _currentFogColorDelta[1] * Time.deltaTime, _targetFogColor.g, _currentFogColor[1]);
+            ? Mathf.Clamp(_currentFogColor[1] + _currentFogColorDelta[1] * Time.deltaTime, _currentFogColor[1],
+                _targetFogColor.g)
+            : Mathf.Clamp(_currentFogColor[1] - _currentFogColorDelta[1] * Time.deltaTime, _targetFogColor.g,
+                _currentFogColor[1]);
         _currentFogColor[2] = _targetFogColor.b - _currentFogColor[2] > 0
-                ? Mathf.Clamp(_currentFogColor[2] + _currentFogColorDelta[2] * Time.deltaTime, _currentFogColor[2], _targetFogColor.b)
-                : Mathf.Clamp(_currentFogColor[2] - _currentFogColorDelta[2] * Time.deltaTime, _targetFogColor.b, _currentFogColor[2]);
+            ? Mathf.Clamp(_currentFogColor[2] + _currentFogColorDelta[2] * Time.deltaTime, _currentFogColor[2],
+                _targetFogColor.b)
+            : Mathf.Clamp(_currentFogColor[2] - _currentFogColorDelta[2] * Time.deltaTime, _targetFogColor.b,
+                _currentFogColor[2]);
         RenderSettings.fogDensity = _currentFogDensity;
         Color newFogColor = new Color(_currentFogColor[0], _currentFogColor[1], _currentFogColor[2]);
         RenderSettings.fogColor = newFogColor;
-        
+
         // Debug.Log(_currentFogColor[0] + ", " + _currentFogColor[1] + ", "+ _currentFogColor[2]);
         // Debug.Log(RenderSettings.fogDensity + " : " + _currentFogDensity);
-
     }
 
     private void FixedUpdate()
@@ -166,14 +174,23 @@ public class SubmarineMovement : MonoBehaviour
         );
     }
 
-    private void OnCollisionEnter(Collision other)
+    private void OnCollisionEnter(Collision collision)
     {
-            Debug.Log("Ow");
-            if(_submarineHealth != null){
-                _submarineHealth.TakeDamage(1);
-            }
+        Debug.Log("Ow");
+        if (_submarineHealth != null)
+        {
+            _submarineHealth.TakeDamage(1);
+        }
+
+        // knockback effect
+        if (collision.contactCount > 0)
+        {
+            Vector3 contactPoint = collision.GetContact(0).point;
+            Vector3 knockbackDirection = (transform.position - contactPoint).normalized;
+            _rigidbody.AddForce(knockbackDirection * 2f, ForceMode.Impulse);
+        }
     }
-    
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("KelpForest"))
@@ -185,7 +202,8 @@ public class SubmarineMovement : MonoBehaviour
             _currentFogColorDelta[0] = Mathf.Abs(_targetFogColor.r - _currentFogColor[0]) / _fogAdjustmentTime;
             _currentFogColorDelta[1] = Mathf.Abs(_targetFogColor.g - _currentFogColor[1]) / _fogAdjustmentTime;
             _currentFogColorDelta[2] = Mathf.Abs(_targetFogColor.b - _currentFogColor[2]) / _fogAdjustmentTime;
-        }else if (other.CompareTag("SandyRocks"))
+        }
+        else if (other.CompareTag("SandyRocks"))
         {
             _targetFogDensity = _fogValues[1];
             _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
@@ -194,7 +212,8 @@ public class SubmarineMovement : MonoBehaviour
             _currentFogColorDelta[1] = Mathf.Abs(_targetFogColor.g - _currentFogColor[1]) / _fogAdjustmentTime;
             _currentFogColorDelta[2] = Mathf.Abs(_targetFogColor.b - _currentFogColor[2]) / _fogAdjustmentTime;
             Debug.Log("Entered Sandy Rocks");
-        }else if (other.CompareTag("BarnacleGarden"))
+        }
+        else if (other.CompareTag("BarnacleGarden"))
         {
             _targetFogDensity = _fogValues[2];
             _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
@@ -203,6 +222,13 @@ public class SubmarineMovement : MonoBehaviour
             _currentFogColorDelta[1] = Mathf.Abs(_targetFogColor.g - _currentFogColor[1]) / _fogAdjustmentTime;
             _currentFogColorDelta[2] = Mathf.Abs(_targetFogColor.b - _currentFogColor[2]) / _fogAdjustmentTime;
             Debug.Log("Entered the Barnacle Garden");
+        }else if (other.CompareTag("Hurts"))
+        {
+            Debug.Log("Ow");
+            if(_submarineHealth != null){
+                _submarineHealth.TakeDamage(1);
+            }
+            // Destroy(other.gameObject);
         }
     }
 
@@ -223,7 +249,7 @@ public class SubmarineMovement : MonoBehaviour
 
     public GameObject GetHarpoon()
     {
-        return _currentHarpoon;
+        return _currentHarpoonPoint;
     }
 
     public float[] GetFogColor()

@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Swordtuna
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Swordtuna
-  baseSellPrice: 2
+  baseSellPrice: 15

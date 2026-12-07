@@ -28,11 +28,11 @@ namespace NavVolume
             "Maximum rotation speed in degrees per second when turning to face the movement direction."
         )]
         [SerializeField]
-        float _angularSpeed = 360f;
+        public float _angularSpeed = 360f;
 
         [Tooltip("Local rotation offset in degrees applied after facing the movement direction.")]
         [SerializeField]
-        Vector3 _rotationOffset;
+        public Vector3 _rotationOffset;
 
         [SerializeField]
         internal bool _freezeRotationX;
@@ -72,7 +72,7 @@ namespace NavVolume
 
         int _spaceIndex = -1;
 
-        Vector3 _initialEuler;
+        public Vector3 _initialEuler;
 
         NavVolumeSpace _navVolumeSpace;
 
@@ -104,7 +104,7 @@ namespace NavVolume
 
         List<Vector3> _rawWaypoints = new();
 
-        int _currentWaypointIndex;
+        public int _currentWaypointIndex;
 
         PathResult? _lastPath;
 
@@ -119,6 +119,8 @@ namespace NavVolume
         internal IReadOnlyList<Vector3> RawWaypoints => _rawWaypoints;
 
         internal int CurrentWaypointIndex => _currentWaypointIndex;
+
+        public bool IsPathPending => _pathCts != null;
 
         internal bool HasActivePath => _currentWaypointIndex < _smoothedWaypoints.Count;
 
@@ -250,6 +252,21 @@ namespace NavVolume
                 _smoothedWaypoints = result.Waypoints;
                 _rawWaypoints = result.RawWaypoints ?? new List<Vector3>();
                 _currentWaypointIndex = 0;
+
+                // The agent can move while the replacement path is being computed.
+                var position = transform.position;
+                while (_currentWaypointIndex + 1 < _smoothedWaypoints.Count)
+                {
+                    var waypoint = _smoothedWaypoints[_currentWaypointIndex];
+                    var nextWaypoint = _smoothedWaypoints[_currentWaypointIndex + 1];
+                    if (Vector3.Dot(position - waypoint, nextWaypoint - waypoint) <= 0f
+                        || !_navVolumeSpace.IsSegmentNavigable(position, nextWaypoint))
+                    {
+                        break;
+                    }
+
+                    _currentWaypointIndex++;
+                }
             }
             catch (OperationCanceledException) { }
             finally
@@ -297,7 +314,7 @@ namespace NavVolume
             {
                 return Vector3.zero;
             }
-
+            
             var target = _smoothedWaypoints[_currentWaypointIndex];
 
             var previousPosition = transform.position;

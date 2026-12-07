@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Pufferfish
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Pufferfish
-  baseSellPrice: 1
+  baseSellPrice: 16
