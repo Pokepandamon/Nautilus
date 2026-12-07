@@ -211,6 +211,11 @@ namespace NavVolume
 
             var ctx = NavCtx;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Web builds cannot run C# Task.Run background threads. Execute the
+            // same query on Unity's single C# thread instead.
+            return Task.FromResult(RunQuery(_pathfinder, ctx, request, cancellationToken));
+#else
             return Task.Run(
                 () =>
                 {
@@ -229,6 +234,7 @@ namespace NavVolume
                 },
                 cancellationToken
             );
+#endif
         }
 
         /// <summary>
