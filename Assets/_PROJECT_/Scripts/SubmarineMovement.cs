@@ -32,6 +32,7 @@ public class SubmarineMovement : MonoBehaviour
 
     private GameObject _currentHarpoon;
     private GameObject _currentHarpoonSource;
+    private GameObject _currentHarpoonPoint;
 
     public static SubmarineMovement Instance;
 
@@ -111,7 +112,7 @@ public class SubmarineMovement : MonoBehaviour
 
         if (_netAction.WasPressedThisFrame())
         {
-            Instantiate(_netPrefab, _netSpawn);
+            Destroy(Instantiate(_netPrefab, _netSpawn), 5f);
         }
 
         if (_harpoonAction.WasPressedThisFrame() && _currentHarpoon == null)
@@ -126,6 +127,8 @@ public class SubmarineMovement : MonoBehaviour
                 _currentHarpoon.GetComponent<Harpoon>().GetRopeSource();
 
             _currentHarpoonSource.transform.SetParent(_harpoonSpawn);
+
+            _currentHarpoonPoint = _currentHarpoon.transform.GetChild(0).gameObject;
         }
 
         _currentFogDensity = _targetFogDensity - _currentFogDensity > 0
@@ -225,7 +228,7 @@ public class SubmarineMovement : MonoBehaviour
             if(_submarineHealth != null){
                 _submarineHealth.TakeDamage(1);
             }
-            Destroy(other.gameObject);
+            // Destroy(other.gameObject);
         }
     }
 
@@ -246,7 +249,7 @@ public class SubmarineMovement : MonoBehaviour
 
     public GameObject GetHarpoon()
     {
-        return _currentHarpoon;
+        return _currentHarpoonPoint;
     }
 
     public float[] GetFogColor()

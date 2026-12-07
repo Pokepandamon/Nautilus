@@ -25,6 +25,8 @@ public class Harpoon : MonoBehaviour
     [SerializeField] private GameObject _harpoonButt;
 
     [SerializeField] private float _harpoonDamping;
+    
+    [SerializeField] private AudioClip _breakClip;
 
     private GameObject _sub;
     private Rigidbody _subRigidbody;
@@ -50,6 +52,7 @@ public class Harpoon : MonoBehaviour
         if (_tip == null)
             _tip = _harpoon.AddComponent<HarpoonTip>();
         _tip.HitFish += OnHitFish;
+        _tip._breakClip = _breakClip;
 
         _initialTime = Time.fixedTime;
         _harpoonRigidbody = _harpoon.GetComponent<Rigidbody>();
@@ -113,7 +116,8 @@ public class Harpoon : MonoBehaviour
 
         if (_reachedEnd)
         {
-            _ropeLength = Mathf.MoveTowards(_ropeLength, 0f, (_subUpgrades.Harpoon + 1) * _retractSpeed * Time.fixedDeltaTime);
+            _ropeLength = Mathf.MoveTowards(_ropeLength, 0f,
+                (_subUpgrades.Harpoon + 1) * _retractSpeed * Time.fixedDeltaTime);
             if (_ropeLength <= 0)
             {
                 CollectFish();
@@ -198,13 +202,5 @@ public class Harpoon : MonoBehaviour
         }
 
         _hookedFish = null;
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("Hurts"))
-        {
-            Destroy(gameObject);
-        }
     }
 }

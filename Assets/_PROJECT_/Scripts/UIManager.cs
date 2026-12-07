@@ -155,7 +155,7 @@ public class UIManager : MonoBehaviour
         _gameOverGroup = null;
         _heightWarningGroup = null;
 
-        if (SceneManager.GetActiveScene().name != "Master Map" && SceneManager.GetActiveScene().name != "Stage 1 Boss")
+        if (SceneManager.GetActiveScene().name != "Master Map" && SceneManager.GetActiveScene().name != "Stage 1 Boss" && SceneManager.GetActiveScene().name != "0 (8)")
         {
             return;
         }
@@ -187,13 +187,13 @@ public class UIManager : MonoBehaviour
                 if (child.name == "GameOverGroup")
                 {
                     _gameOverGroup = child.gameObject;
-                    break;
+                    //break;
                 }
                 if (child.name == "HeightWarning")
                 {
                     _heightWarningGroup = child.gameObject;
                     _heightWarningAnimator = _heightWarningGroup.GetComponent<Animator>();
-                    break;
+                    //break;
                 }
             }
 
