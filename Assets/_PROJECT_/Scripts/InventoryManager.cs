@@ -6,6 +6,7 @@ using TMPro;
 
 public class InventoryManager : MonoBehaviour
 {
+    [SerializeField] private PreviousFish _previousFish;
     public static InventoryManager instance;
 
     public List<InventoryItem> fishBag = new List<InventoryItem>();
@@ -21,6 +22,7 @@ public class InventoryManager : MonoBehaviour
         }else{
             Destroy(gameObject);
         }
+        _previousFish.lastFishCaught.RemoveRange(0, _previousFish.lastFishCaught.Count);
     }
 
     public int FishCount
@@ -109,7 +111,8 @@ public class InventoryManager : MonoBehaviour
     public int SellSpecificFish(FishData targetFish, int pricePerFish){
         int fishCount = 0;
         InventoryItem targetItem = null; //will make sure which fish we want
-
+        pricePerFish = (int) Math.Ceiling(targetFish.baseSellPrice * (1 - 0.25 * (CountFishInPreviousFish(targetFish) / 20.0)));
+        
         for(int i = 0; i < fishBag.Count; i++){
             if(fishBag[i].fishData == targetFish){
                 targetItem = fishBag[i];
@@ -117,10 +120,10 @@ public class InventoryManager : MonoBehaviour
                 break;
             }
         }
-
+        
         if(fishCount > 0 && targetFish != null){
             int totalEarnings = fishCount * pricePerFish;
-
+            PreviousFishUpdate(targetFish, fishCount);
             fishBag.Remove(targetItem);
             playerCoins += totalEarnings;
             UpdateCoins(playerCoins);
@@ -129,5 +132,28 @@ public class InventoryManager : MonoBehaviour
             return totalEarnings;
         }
         return 0;
+    }
+
+    private void PreviousFishUpdate(FishData fish, int count)
+    {
+        _previousFish.lastFishCaught.RemoveRange(0, Math.Max(0, _previousFish.lastFishCaught.Count + count - 20));
+        for (int i = 0; i < count; i++)
+        {
+            _previousFish.lastFishCaught.Add(fish);
+        }
+    }
+
+    private int CountFishInPreviousFish(FishData fish)
+    {
+        int count = 0;
+        foreach (FishData data in _previousFish.lastFishCaught)
+        {
+            if (data.Equals(fish))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 }

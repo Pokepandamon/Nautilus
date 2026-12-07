@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Swordfish
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Swordfish
-  baseSellPrice: 2
+  baseSellPrice: 10

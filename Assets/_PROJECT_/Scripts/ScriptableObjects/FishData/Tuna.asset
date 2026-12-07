@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Tuna
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Tuna
-  baseSellPrice: 1
+  baseSellPrice: 3
