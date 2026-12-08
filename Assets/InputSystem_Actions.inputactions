@@ -90,7 +90,7 @@
                     "name": "Sprint",
                     "type": "Button",
                     "id": "641cd816-40e6-41b4-8c3d-04687c349290",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false,
@@ -120,6 +120,16 @@
                     "name": "Pause",
                     "type": "Button",
                     "id": "19fb4e77-e4b6-429f-9a24-20babac6a07c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Radar",
+                    "type": "Button",
+                    "id": "85929d21-23b9-43ac-84d4-0dfd4e46b69c",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -587,6 +597,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Pause",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "af2552fd-91c3-42a1-9432-2c28ab7ac2d4",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Radar",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
