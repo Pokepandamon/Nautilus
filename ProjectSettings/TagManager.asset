@@ -13,6 +13,7 @@ TagManager:
   - SandyRocks
   - KelpForest
   - SB1Boss
+  - sub
   layers:
   - Default
   - TransparentFX
