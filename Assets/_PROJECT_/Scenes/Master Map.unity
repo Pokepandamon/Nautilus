@@ -16304,6 +16304,14 @@ PrefabInstance:
       value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogBackClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 5abb0454399265d48ad7b3fae5ae10e4, type: 3}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
+      propertyPath: _fogClearClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 5321bf5c7b2a9284697910ba8bff0133, type: 3}
+    - target: {fileID: 4967738895849806852, guid: b22a1a7344978424b862613745bed830, type: 3}
       propertyPath: _fogClearTime
       value: 30
       objectReference: {fileID: 0}

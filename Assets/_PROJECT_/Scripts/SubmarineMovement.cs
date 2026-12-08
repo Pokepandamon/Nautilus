@@ -53,6 +53,8 @@ public class SubmarineMovement : MonoBehaviour
     [SerializeField]
     private float _fogClearDensity;
     [SerializeField] private float _fogClearTime;
+    [SerializeField] private AudioClip _fogClearClip;
+    [SerializeField] private AudioClip _fogBackClip;
 
     // Properties
 
@@ -267,8 +269,10 @@ public class SubmarineMovement : MonoBehaviour
     {
         _fogCleared = true;
         StartCoroutine(CanvasUIManager.Instance.StartFogClear(_fogClearTime));
+        AudioManager.Instance.PlaySound(_fogClearClip);
         yield return new WaitForSeconds(_fogClearTime);
         _fogCleared = false;
+        AudioManager.Instance.PlaySound(_fogBackClip);
         _targetFogDensity = _storedFogDensity;
         _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
     }
