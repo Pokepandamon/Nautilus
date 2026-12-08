@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 public class Radar : MonoBehaviour
 {
@@ -30,6 +29,7 @@ public class Radar : MonoBehaviour
     {
         // subtract 90 because of the way the sub prefab is rotated
         _pointerTransform.rotation = Quaternion.Euler(0, 0, -_subTransform.eulerAngles.y - 90);
+
         if (_radarAction.WasPressedThisFrame())
         {
             Scan();
