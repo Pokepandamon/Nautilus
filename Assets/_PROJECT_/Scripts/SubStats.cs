@@ -19,6 +19,7 @@ public class SubStats : MonoBehaviour
     public int SpeedLevel => _subUpgrades.Speed;
     public int StealthLevel => _subUpgrades.Stealth;
     public int HarpoonLevel => _subUpgrades.Harpoon;
+    public int OxygenLevel => _subUpgrades.Oxygen;
     public int OxygenCapacitySeconds => _subUpgrades.OxygenCapacitySeconds;
 
     public List<int> SpeedUpgradeCosts => speedUpgradeCosts;

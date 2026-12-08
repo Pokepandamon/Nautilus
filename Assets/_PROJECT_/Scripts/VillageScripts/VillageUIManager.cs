@@ -17,6 +17,7 @@ public class VillageUIManager : MonoBehaviour
     [SerializeField]public TextMeshProUGUI _speedLevelText;
     [SerializeField]public TextMeshProUGUI _harpoonLevelText;
     [SerializeField]public TextMeshProUGUI _stealthLevelText;
+    [SerializeField] private TextMeshProUGUI _oxygenLevelText;
     [SerializeField] private TextMeshProUGUI _oxygenCostsText;
     [SerializeField] private Button _oxygenButton;
 
@@ -107,7 +108,7 @@ public class VillageUIManager : MonoBehaviour
            }
        }
 
-       UpdateOxygenCost();
+       UpdateOxygenRow();
    }
 
     public void OnSellFishButtonClicked(){       
@@ -117,18 +118,16 @@ public class VillageUIManager : MonoBehaviour
 
     // Private Methods
 
-    private void UpdateOxygenCost()
+    private void UpdateOxygenRow()
     {
-        if (_oxygenCostsText == null || _oxygenButton == null)
+        if (_oxygenLevelText == null || _oxygenCostsText == null || _oxygenButton == null)
         {
             return;
         }
 
         bool canUpgrade = subStats.TryGetNextOxygenTier(out var nextTier);
-        int capacity = subStats.OxygenCapacitySeconds;
-        _oxygenCostsText.text = canUpgrade
-            ? $"Cost : {nextTier.Cost} | {capacity}s -> {nextTier.CapacitySeconds}s"
-            : $"{capacity}s  |  MAX";
+        _oxygenLevelText.text = $"Oxygen lvl {subStats.OxygenLevel + 1}:";
+        _oxygenCostsText.text = canUpgrade ? $"Cost : {nextTier.Cost}" : "MAX";
         _oxygenButton.interactable = canUpgrade;
     }
 
