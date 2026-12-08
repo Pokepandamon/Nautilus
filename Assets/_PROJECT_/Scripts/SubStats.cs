@@ -3,11 +3,15 @@ using System.Collections.Generic;
 
 public class SubStats : MonoBehaviour 
 {
+    // Fields
+
     [SerializeField] private SubUpgrades _subUpgrades;
 
     [SerializeField] private List<int> speedUpgradeCosts = new List<int> {4 , 10}; // made a list with the cost of upgrade lvl 1, 2 etc
     [SerializeField] private List<int> stealthUpgradeCosts = new List<int> {4, 10};
     [SerializeField] private List<int> harpoonUpgradeCosts = new List<int> {5, 12};
+
+    // Properties
 
     // The fish and submarine read these values from the shared SubUpgrades asset.
     // Keeping the village UI on the same asset makes purchased upgrades apply in
@@ -15,6 +19,7 @@ public class SubStats : MonoBehaviour
     public int SpeedLevel => _subUpgrades.Speed;
     public int StealthLevel => _subUpgrades.Stealth;
     public int HarpoonLevel => _subUpgrades.Harpoon;
+    public int OxygenCapacitySeconds => _subUpgrades.OxygenCapacitySeconds;
 
     public List<int> SpeedUpgradeCosts => speedUpgradeCosts;
     public List<int> StealthUpgradeCosts => stealthUpgradeCosts;
@@ -23,6 +28,34 @@ public class SubStats : MonoBehaviour
     public float currentSpeed => _subUpgrades.Speed;
     public float currentSleath => _subUpgrades.Stealth;
     public float currentHarpoon => _subUpgrades.Harpoon;
+
+    // Events / Delegates
+
+    // Monobehaviour Methods (Awake, Start, Update, ...)
+
+    // Public Methods
+
+    public bool TryGetNextOxygenTier(out SubUpgrades.OxygenTier tier)
+    {
+        return _subUpgrades.TryGetNextOxygenTier(out tier);
+    }
+
+    public void UpgradeOxygen()
+    {
+        InventoryManager inventory = InventoryManager.instance;
+        if (inventory == null || !TryGetNextOxygenTier(out var tier) || inventory.playerCoins < tier.Cost)
+        {
+            return;
+        }
+
+        inventory.playerCoins -= tier.Cost;
+        _subUpgrades.Oxygen++;
+        inventory.UpdateCoins(inventory.playerCoins);
+        if (VillageUIManager.instance != null)
+        {
+            VillageUIManager.instance.UpdateUpgradeCosts();
+        }
+    }
 
     public void UpgradeSpeed(){
         if(_subUpgrades.Speed >= speedUpgradeCosts.Count){
@@ -86,4 +119,7 @@ public class SubStats : MonoBehaviour
             Debug.Log($"Not enough coins");
         }
     }
+
+    // Private Methods
+
 }

@@ -15,3 +15,12 @@ MonoBehaviour:
   Speed: 1
   Stealth: 0
   Harpoon: 0
+  Oxygen: 0
+  _baseOxygenSeconds: 90
+  _oxygenTiers:
+  - CapacitySeconds: 120
+    Cost: 5
+  - CapacitySeconds: 150
+    Cost: 12
+  - CapacitySeconds: 180
+    Cost: 25
