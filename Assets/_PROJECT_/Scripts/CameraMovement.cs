@@ -1,9 +1,5 @@
 
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Experimental.GlobalIllumination;
 using UnityEngine.InputSystem;
 using RenderSettings = UnityEngine.RenderSettings;
 
@@ -13,6 +9,8 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] private float _distance;
     [SerializeField] private Transform _playerTransform;
     [SerializeField] private float _sensitivity;
+    [SerializeField, Range(30f, 75f)] private float _harpoonAimFieldOfView = 46f;
+    [SerializeField, Min(0f)] private float _harpoonCameraOffset = 0.24f;
     [SerializeField] private LayerMask _layerMask;
     [SerializeField] private Light _light;
     [SerializeField] private float _maxLight;
@@ -25,47 +23,60 @@ public class CameraMovement : MonoBehaviour
     private InputAction _mouseDelta;
     private bool _lightInitialized;
     private Camera _camera;
+    private float _orbitFieldOfView;
     private bool _paused;
-    
+
     // Properties
-    
+
     // Events / Delegates
-    
+
     // Monobehaviour Methods (Awake, Start, Update, ...)
+
     private void Awake()
     {
-        _paused = false;
-        CanvasUIManager.OnPause += OnPause;
-        SubmarineHealth.OnDeath += OnPause;
-        CanvasUIManager.OnResume += OnResume;
         _mouseDelta = InputSystem.actions.FindAction("Look");
         transform.position = _distance * new Vector3(Mathf.Cos(_theta), Mathf.Sin(_phi), Mathf.Sin(_theta));
         _lightInitialized = _light != null;
         _camera = GetComponent<Camera>();
+        _orbitFieldOfView = _camera.fieldOfView;
     }
-    
-    private void Update()
+
+    private void OnEnable()
     {
-        _theta -= _mouseDelta.ReadValue<Vector2>().x * _sensitivity / 100;
-        _phi = Mathf.Clamp(_phi - _mouseDelta.ReadValue<Vector2>().y * _sensitivity / 100, -Mathf.PI/2, Mathf.PI/2);
-        //Debug.Log("theta: " + _theta + " | phi: " + _phi);
-        if (!_paused)
+        _paused = Time.timeScale <= 0f;
+        CanvasUIManager.OnPause += OnPause;
+        CanvasUIManager.OnResume += OnResume;
+        SubmarineHealth.OnDeath += OnPause;
+    }
+
+    private void OnDisable()
+    {
+        CanvasUIManager.OnPause -= OnPause;
+        CanvasUIManager.OnResume -= OnResume;
+        SubmarineHealth.OnDeath -= OnPause;
+    }
+
+    private void LateUpdate()
+    {
+        SubmarineMovement submarine = SubmarineMovement.Instance;
+        if (submarine == null)
         {
-            if (Physics.Raycast(_playerTransform.position, new Vector3(Mathf.Cos(_theta), Mathf.Sin(_phi), Mathf.Sin(_theta)), out RaycastHit hitInfo, _distance, _layerMask)) {
-                // Debug.DrawLine(_playerTransform.position, hitInfo.point, Color.green);
-                transform.position = _playerTransform.position + hitInfo.distance * 0.9f * new Vector3(Mathf.Cos(_theta), Mathf.Sin(_phi), Mathf.Sin(_theta));
-            }
-            else {
-                // Debug.DrawLine(_playerTransform.position, _playerTransform.position + _distance * new Vector3(Mathf.Cos(_theta), Mathf.Sin(_phi), Mathf.Sin(_theta)), Color.red);
-                transform.position = _playerTransform.position + _distance * new Vector3(Mathf.Cos(_theta), Mathf.Sin(_phi), Mathf.Sin(_theta));
-            }
-            
-            
-            
-            transform.LookAt(_playerTransform);
+            return;
         }
 
-        float[] currentFogColor = SubmarineMovement.Instance.GetFogColor();
+        if (!_paused && Time.timeScale > 0f)
+        {
+            if (submarine.IsAimingHarpoon)
+            {
+                AimFromHarpoonSpawn(submarine);
+            }
+            else
+            {
+                UpdateOrbitCamera();
+            }
+        }
+
+        float[] currentFogColor = submarine.GetFogColor();
         _camera.backgroundColor = new Color(currentFogColor[0], currentFogColor[1], currentFogColor[2]);
         if (_lightInitialized)
         {
@@ -74,8 +85,32 @@ public class CameraMovement : MonoBehaviour
     }
 
     // Public Methods
-    
+
     // Private Methods
+
+    private void AimFromHarpoonSpawn(SubmarineMovement submarine)
+    {
+        Quaternion rotation = submarine.HarpoonAimRotation;
+        Vector3 position = submarine.GetHarpoonSpawn().position + rotation * Vector3.forward * _harpoonCameraOffset;
+        transform.SetPositionAndRotation(position, rotation);
+        _camera.fieldOfView = _harpoonAimFieldOfView;
+    }
+
+    private void UpdateOrbitCamera()
+    {
+        Vector2 look = _mouseDelta?.ReadValue<Vector2>() ?? Vector2.zero;
+        _theta -= look.x * _sensitivity / 100f;
+        _phi = Mathf.Clamp(_phi - look.y * _sensitivity / 100f, -Mathf.PI / 2f, Mathf.PI / 2f);
+
+        Vector3 orbitDirection = new Vector3(Mathf.Cos(_theta), Mathf.Sin(_phi), Mathf.Sin(_theta));
+        float distance = Physics.Raycast(_playerTransform.position, orbitDirection, out RaycastHit hit, _distance, _layerMask)
+            ? hit.distance * 0.9f
+            : _distance;
+        transform.position = _playerTransform.position + distance * orbitDirection;
+        transform.LookAt(_playerTransform);
+        _camera.fieldOfView = _orbitFieldOfView;
+    }
+
     private void OnPause()
     {
         _paused = true;

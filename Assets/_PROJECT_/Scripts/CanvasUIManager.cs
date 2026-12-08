@@ -19,6 +19,7 @@ public class CanvasUIManager : MonoBehaviour {
     [SerializeField] private Slider _oxygenBar;
     [SerializeField] private Image _oxygenIcon;
     [SerializeField] private TMP_Text _fishBagText;
+    [SerializeField] private GameObject _harpoonReticle;
 
     private InputAction _pauseAction;
     private SubmarineHealth _submarineHealth;
@@ -41,6 +42,10 @@ public class CanvasUIManager : MonoBehaviour {
 
     public void Awake(){
         _pauseAction = InputSystem.actions.FindAction("Pause");
+        if (_harpoonReticle != null)
+        {
+            _harpoonReticle.SetActive(false);
+        }
     }
 
     private void OnEnable(){
@@ -92,6 +97,16 @@ public class CanvasUIManager : MonoBehaviour {
 
     private void LateUpdate()
     {
+        if (_harpoonReticle != null)
+        {
+            SubmarineMovement submarine = SubmarineMovement.Instance;
+            bool showReticle = Time.timeScale > 0f && submarine != null && submarine.IsAimingHarpoon;
+            if (_harpoonReticle.activeSelf != showReticle)
+            {
+                _harpoonReticle.SetActive(showReticle);
+            }
+        }
+
         if (_oxygenBar == null || _oxygenFill == null || _oxygen == null)
         {
             return;

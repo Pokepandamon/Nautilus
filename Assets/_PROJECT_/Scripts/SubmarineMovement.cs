@@ -5,11 +5,15 @@ public class SubmarineMovement : MonoBehaviour
 {
     // Fields
 
+    private const float HarpoonYawLimit = 55f;
+    private const float HarpoonPitchLimit = 35f;
+
     [SerializeField] private float _turnSpeed;
     [SerializeField] private GameObject _netPrefab;
     [SerializeField] private Transform _netSpawn;
     [SerializeField] private GameObject _harpoonPrefab;
     [SerializeField] private Transform _harpoonSpawn;
+    [SerializeField, Min(0f)] private float _harpoonAimSensitivity = 0.12f;
     [SerializeField] private SubUpgrades _subUpgrades;
     [SerializeField] private float[] _speedUpgrades;
 
@@ -24,14 +28,15 @@ public class SubmarineMovement : MonoBehaviour
     private Rigidbody _rigidbody;
     private InputAction _linearMovementAction;
     private InputAction _rotationalMovementAction;
-    private InputAction _netAction;
-    private InputAction _harpoonAction;
+    private InputAction _attackAction;
+    private InputAction _harpoonAimAction;
+    private InputAction _lookAction;
 
     private Vector2 _linearMovement;
     private float _rotationalMovement;
+    private Vector2 _harpoonAimAngles;
 
     private GameObject _currentHarpoon;
-    private GameObject _currentHarpoonSource;
     private GameObject _currentHarpoonPoint;
 
     public static SubmarineMovement Instance;
@@ -46,6 +51,12 @@ public class SubmarineMovement : MonoBehaviour
     private float[] _currentFogColorDelta = new float[3];
 
     // Properties
+
+    public bool IsAimingHarpoon { get; private set; }
+
+    public Quaternion HarpoonAimRotation =>
+        Quaternion.LookRotation(_harpoonSpawn.right, _harpoonSpawn.up) *
+        Quaternion.Euler(_harpoonAimAngles.x, _harpoonAimAngles.y, 0f);
 
     // Events / Delegates
 
@@ -69,11 +80,10 @@ public class SubmarineMovement : MonoBehaviour
         _rotationalMovementAction =
             InputSystem.actions.FindAction("Move");
 
-        _netAction =
-            InputSystem.actions.FindAction("Attack");
-
-        _harpoonAction =
-            InputSystem.actions.FindAction("RightClick");
+        _attackAction = InputSystem.actions.FindAction("Attack");
+        _harpoonAimAction = InputSystem.actions.FindAction("Player/RightClick");
+        _harpoonAimAction?.Enable();
+        _lookAction = InputSystem.actions.FindAction("Look");
 
         // Fix: Re-enable turning after returning from the Village.
         if (_rotationalMovementAction != null)
@@ -110,25 +120,9 @@ public class SubmarineMovement : MonoBehaviour
                 _rotationalMovementAction.ReadValue<Vector2>().x;
         }
 
-        if (_netAction.WasPressedThisFrame())
+        if (Time.timeScale > 0f && (_submarineHealth == null || !_submarineHealth.IsDead))
         {
-            Destroy(Instantiate(_netPrefab, _netSpawn), 5f);
-        }
-
-        if (_harpoonAction.WasPressedThisFrame() && _currentHarpoon == null)
-        {
-            _currentHarpoon = Instantiate(_harpoonPrefab, _harpoonSpawn);
-
-            _currentHarpoon.GetComponent<Harpoon>().SetSub(gameObject);
-
-            _currentHarpoon.transform.SetParent(null);
-
-            _currentHarpoonSource =
-                _currentHarpoon.GetComponent<Harpoon>().GetRopeSource();
-
-            _currentHarpoonSource.transform.SetParent(_harpoonSpawn);
-
-            _currentHarpoonPoint = _currentHarpoon.transform.GetChild(0).gameObject;
+            UpdateFishingInput();
         }
 
         _currentFogDensity = _targetFogDensity - _currentFogDensity > 0
@@ -258,4 +252,51 @@ public class SubmarineMovement : MonoBehaviour
     }
 
     // Private Methods
+
+    private void UpdateFishingInput()
+    {
+        if (_harpoonAimAction?.WasPressedThisFrame() == true && _harpoonSpawn != null && _harpoonPrefab != null)
+        {
+            IsAimingHarpoon = !IsAimingHarpoon;
+            _harpoonAimAngles = Vector2.zero;
+            return;
+        }
+
+        if (IsAimingHarpoon)
+        {
+            Vector2 look = (_lookAction?.ReadValue<Vector2>() ?? Vector2.zero) * _harpoonAimSensitivity;
+            _harpoonAimAngles.x = Mathf.Clamp(_harpoonAimAngles.x - look.y, -HarpoonPitchLimit, HarpoonPitchLimit);
+            _harpoonAimAngles.y = Mathf.Clamp(_harpoonAimAngles.y + look.x, -HarpoonYawLimit, HarpoonYawLimit);
+        }
+
+        if (_attackAction?.WasPressedThisFrame() != true)
+        {
+            return;
+        }
+
+        if (IsAimingHarpoon)
+        {
+            if (_currentHarpoon == null)
+            {
+                FireHarpoon();
+            }
+        }
+        else
+        {
+            Destroy(Instantiate(_netPrefab, _netSpawn), 5f);
+        }
+    }
+
+    private void FireHarpoon()
+    {
+        // The harpoon travels along its local X axis. The camera looks along its local Z axis.
+        Quaternion rotation = HarpoonAimRotation * Quaternion.Euler(0f, -90f, 0f);
+        _currentHarpoon = Instantiate(_harpoonPrefab, _harpoonSpawn.position, rotation);
+
+        Harpoon harpoon = _currentHarpoon.GetComponent<Harpoon>();
+        harpoon.SetSub(gameObject);
+        harpoon.GetRopeSource().transform.SetParent(_harpoonSpawn, true);
+
+        _currentHarpoonPoint = _currentHarpoon.transform.GetChild(0).gameObject;
+    }
 }
