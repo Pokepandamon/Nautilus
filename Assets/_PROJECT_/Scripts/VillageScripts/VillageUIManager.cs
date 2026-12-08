@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 
 public class VillageUIManager : MonoBehaviour
 {
+    // Fields
+
     public static VillageUIManager instance; 
 
     [SerializeField]public TextMeshProUGUI coinsText; 
@@ -15,11 +17,19 @@ public class VillageUIManager : MonoBehaviour
     [SerializeField]public TextMeshProUGUI _speedLevelText;
     [SerializeField]public TextMeshProUGUI _harpoonLevelText;
     [SerializeField]public TextMeshProUGUI _stealthLevelText;
-    
+    [SerializeField] private TextMeshProUGUI _oxygenLevelText;
+    [SerializeField] private TextMeshProUGUI _oxygenCostsText;
+    [SerializeField] private Button _oxygenButton;
 
     private SubStats subStats; 
     private TextMeshProUGUI fishBagText;
     private GameObject fishBagPanel;
+
+    // Properties
+
+    // Events / Delegates
+
+    // Monobehaviour Methods (Awake, Start, Update, ...)
 
     private void Awake()
     {
@@ -58,6 +68,8 @@ public class VillageUIManager : MonoBehaviour
         UpdateFishBagDisplay();
     }
 
+    // Public Methods
+
     public void UpdateUpgradeCosts(){
        if(subStats == null){
            return;
@@ -95,11 +107,28 @@ public class VillageUIManager : MonoBehaviour
                _stealthLevelText.text = "Stealth lvl: 2";
            }
        }
+
+       UpdateOxygenRow();
    }
 
     public void OnSellFishButtonClicked(){       
         if (InventoryManager.instance != null){
             InventoryManager.instance.SellFishBag();}
+    }
+
+    // Private Methods
+
+    private void UpdateOxygenRow()
+    {
+        if (_oxygenLevelText == null || _oxygenCostsText == null || _oxygenButton == null)
+        {
+            return;
+        }
+
+        bool canUpgrade = subStats.TryGetNextOxygenTier(out var nextTier);
+        _oxygenLevelText.text = $"Oxygen lvl {subStats.OxygenLevel + 1}:";
+        _oxygenCostsText.text = canUpgrade ? $"Cost : {nextTier.Cost}" : "MAX";
+        _oxygenButton.interactable = canUpgrade;
     }
 
     private void CreateFishBagDisplay()

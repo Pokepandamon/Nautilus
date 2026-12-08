@@ -6,6 +6,8 @@ using TMPro;
 
 public class InventoryManager : MonoBehaviour
 {
+    // Fields
+
     [SerializeField] private PreviousFish _previousFish;
     public static InventoryManager instance;
 
@@ -13,17 +15,7 @@ public class InventoryManager : MonoBehaviour
     public int maxBagCapacity = 5; 
     public int playerCoins = 0;
 
-    public static event Action OnInventoryChange;
-
-    public void Awake(){
-        if(instance == null){
-            instance = this;
-            DontDestroyOnLoad(gameObject);
-        }else{
-            Destroy(gameObject);
-        }
-        _previousFish.lastFishCaught.RemoveRange(0, _previousFish.lastFishCaught.Count);
-    }
+    // Properties
 
     public int FishCount
     {
@@ -42,8 +34,32 @@ public class InventoryManager : MonoBehaviour
 
     public bool IsFishBagFull => FishCount >= maxBagCapacity;
 
+    // Events / Delegates
+
+    public static event Action OnInventoryChange;
+
+    // Monobehaviour Methods (Awake, Start, Update, ...)
+
+    public void Awake(){
+        if(instance == null){
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }else{
+            Destroy(gameObject);
+        }
+        _previousFish.lastFishCaught.RemoveRange(0, _previousFish.lastFishCaught.Count);
+    }
+
+    // Public Methods
+
     public bool AddFish(FishData _fishCaught){
         if (_fishCaught == null)
+        {
+            return false;
+        }
+
+        SubmarineMovement submarine = SubmarineMovement.Instance;
+        if (submarine != null && submarine.TryGetComponent(out SubmarineHealth health) && health.IsDead)
         {
             return false;
         }
@@ -133,6 +149,8 @@ public class InventoryManager : MonoBehaviour
         }
         return 0;
     }
+
+    // Private Methods
 
     private void PreviousFishUpdate(FishData fish, int count)
     {

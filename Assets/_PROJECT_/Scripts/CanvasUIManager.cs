@@ -5,17 +5,39 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class CanvasUIManager : MonoBehaviour {
 
+    // Fields
+
+    private const float LowOxygenSeconds = 15f;
+    private static readonly Color LowOxygenColor = new Color32(255, 183, 81, 255);
+
     [SerializeField] private GameObject _controlsPanel;
     [SerializeField] private GameObject _pauseMenu;
+    [SerializeField] private Slider _oxygenBar;
+    [SerializeField] private Image _oxygenIcon;
+    [SerializeField] private TMP_Text _fishBagText;
+
     private InputAction _pauseAction;
+    private SubmarineHealth _submarineHealth;
+    private SubmarineOxygen _oxygen;
+    private Image _oxygenFill;
+    private Color _oxygenFillColor;
+    private Color _oxygenIconColor;
+    private bool _oxygenIsLow;
+
+    private bool _isPaused = false;
+
+    // Properties
+
+    // Events / Delegates
 
     public static event Action OnPause;
     public static event Action OnResume;
 
-    private bool _isPaused = false;
+    // Monobehaviour Methods (Awake, Start, Update, ...)
 
     public void Awake(){
         _pauseAction = InputSystem.actions.FindAction("Pause");
@@ -26,6 +48,12 @@ public class CanvasUIManager : MonoBehaviour {
             _pauseAction.performed += OnPauseTriggered;
             _pauseAction.Enable();
         }
+
+        if (_fishBagText != null)
+        {
+            InventoryManager.OnInventoryChange += RefreshFishBagCount;
+            RefreshFishBagCount();
+        }
     }
 
     private void OnDisable(){
@@ -33,19 +61,58 @@ public class CanvasUIManager : MonoBehaviour {
             _pauseAction.performed -= OnPauseTriggered;
             _pauseAction.Disable();
         }
+
+        InventoryManager.OnInventoryChange -= RefreshFishBagCount;
     }
 
-    private void OnPauseTriggered(InputAction.CallbackContext context)
+    private void Start()
     {
-        if (_isPaused)
+        RefreshFishBagCount();
+        SubmarineMovement submarine = SubmarineMovement.Instance;
+        if (submarine == null)
         {
-            ResumeGame();
+            return;
         }
-        else
+
+        _submarineHealth = submarine.GetComponent<SubmarineHealth>();
+        _oxygen = submarine.GetComponent<SubmarineOxygen>();
+        if (_oxygen == null || !_oxygen.isActiveAndEnabled || _oxygenBar == null ||
+            _oxygenBar.fillRect == null || !_oxygenBar.fillRect.TryGetComponent(out _oxygenFill))
         {
-            PauseGame();
+            return;
+        }
+
+        _oxygenBar.maxValue = _oxygen.CapacitySeconds;
+        _oxygenFillColor = _oxygenFill.color;
+        if (_oxygenIcon != null)
+        {
+            _oxygenIconColor = _oxygenIcon.color;
         }
     }
+
+    private void LateUpdate()
+    {
+        if (_oxygenBar == null || _oxygenFill == null || _oxygen == null)
+        {
+            return;
+        }
+
+        float remaining = _oxygen.RemainingSeconds;
+        _oxygenBar.SetValueWithoutNotify(remaining);
+        _oxygenFill.enabled = remaining > 0f;
+        bool low = remaining <= LowOxygenSeconds;
+        if (_oxygenIsLow != low)
+        {
+            _oxygenIsLow = low;
+            _oxygenFill.color = low ? LowOxygenColor : _oxygenFillColor;
+            if (_oxygenIcon != null)
+            {
+                _oxygenIcon.color = low ? LowOxygenColor : _oxygenIconColor;
+            }
+        }
+    }
+
+    // Public Methods
 
     public void RestartGame(){
         Time.timeScale = 1f;
@@ -79,5 +146,33 @@ public class CanvasUIManager : MonoBehaviour {
     {
         Time.timeScale = 1.0f;
         SceneManager.LoadScene("Village_testing");
+    }
+
+    // Private Methods
+
+    private void RefreshFishBagCount()
+    {
+        InventoryManager inventory = InventoryManager.instance;
+        if (_fishBagText != null && inventory != null)
+        {
+            _fishBagText.text = $"Fish Bag: {inventory.FishCount}/{inventory.maxBagCapacity}";
+        }
+    }
+
+    private void OnPauseTriggered(InputAction.CallbackContext context)
+    {
+        if (_submarineHealth != null && _submarineHealth.IsDead)
+        {
+            return;
+        }
+
+        if (_isPaused)
+        {
+            ResumeGame();
+        }
+        else
+        {
+            PauseGame();
+        }
     }
 }
