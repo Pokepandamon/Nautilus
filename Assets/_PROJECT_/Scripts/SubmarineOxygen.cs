@@ -6,6 +6,7 @@ public class SubmarineOxygen : MonoBehaviour
     // Fields
 
     [SerializeField] private SubUpgrades _subUpgrades;
+    [SerializeField] private float _fogClearCost;
 
     private static (string SceneName, float Seconds)? _sceneTransfer;
     private SubmarineHealth _health;
@@ -64,6 +65,19 @@ public class SubmarineOxygen : MonoBehaviour
         _sceneTransfer = (sceneName, RemainingSeconds);
         // Loading completes on the next frame. Stop this instance from spending transferred oxygen.
         enabled = false;
+    }
+
+    public bool UseFogClear()
+    {
+        if (RemainingSeconds >= _fogClearCost)
+        {
+            RemainingSeconds -= _fogClearCost;
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 
     // Private Methods

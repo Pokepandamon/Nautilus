@@ -19,6 +19,7 @@ public class CanvasUIManager : MonoBehaviour {
     [SerializeField] private Slider _oxygenBar;
     [SerializeField] private Image _oxygenIcon;
     [SerializeField] private TMP_Text _fishBagText;
+    [SerializeField] private Slider _fogClearBar;
     [SerializeField] private GameObject _harpoonReticle;
 
     private InputAction _pauseAction;
@@ -31,6 +32,8 @@ public class CanvasUIManager : MonoBehaviour {
 
     private bool _isPaused = false;
 
+    private float _fogClearRemainingTime;
+
     // Properties
 
     // Events / Delegates
@@ -38,9 +41,19 @@ public class CanvasUIManager : MonoBehaviour {
     public static event Action OnPause;
     public static event Action OnResume;
 
+    public static CanvasUIManager Instance;
+
     // Monobehaviour Methods (Awake, Start, Update, ...)
 
     public void Awake(){
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
         _pauseAction = InputSystem.actions.FindAction("Pause");
         if (_harpoonReticle != null)
         {
@@ -107,23 +120,27 @@ public class CanvasUIManager : MonoBehaviour {
             }
         }
 
-        if (_oxygenBar == null || _oxygenFill == null || _oxygen == null)
+        if (_oxygenBar != null && _oxygenFill != null && _oxygen != null)
         {
-            return;
+            float remaining = _oxygen.RemainingSeconds;
+            _oxygenBar.SetValueWithoutNotify(remaining);
+            _oxygenFill.enabled = remaining > 0f;
+            bool low = remaining <= LowOxygenSeconds;
+            if (_oxygenIsLow != low)
+            {
+                _oxygenIsLow = low;
+                _oxygenFill.color = low ? LowOxygenColor : _oxygenFillColor;
+                if (_oxygenIcon != null)
+                {
+                    _oxygenIcon.color = low ? LowOxygenColor : _oxygenIconColor;
+                }
+            }
         }
 
-        float remaining = _oxygen.RemainingSeconds;
-        _oxygenBar.SetValueWithoutNotify(remaining);
-        _oxygenFill.enabled = remaining > 0f;
-        bool low = remaining <= LowOxygenSeconds;
-        if (_oxygenIsLow != low)
+        if (_fogClearBar != null && _fogClearBar.gameObject.activeSelf)
         {
-            _oxygenIsLow = low;
-            _oxygenFill.color = low ? LowOxygenColor : _oxygenFillColor;
-            if (_oxygenIcon != null)
-            {
-                _oxygenIcon.color = low ? LowOxygenColor : _oxygenIconColor;
-            }
+            _fogClearRemainingTime = Mathf.Max(0f, _fogClearRemainingTime - Time.deltaTime);
+            _fogClearBar.SetValueWithoutNotify(_fogClearRemainingTime);
         }
     }
 
@@ -161,6 +178,20 @@ public class CanvasUIManager : MonoBehaviour {
     {
         Time.timeScale = 1.0f;
         SceneManager.LoadScene("Village_testing");
+    }
+
+    public IEnumerator StartFogClear(float time)
+    {
+        if (_fogClearBar == null)
+        {
+            yield break;
+        }
+
+        _fogClearBar.gameObject.SetActive(true);
+        _fogClearBar.maxValue = time;
+        _fogClearRemainingTime = time;
+        yield return new WaitForSeconds(time);
+        _fogClearBar.gameObject.SetActive(false);
     }
 
     // Private Methods
