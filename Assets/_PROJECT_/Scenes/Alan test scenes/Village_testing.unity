@@ -785,8 +785,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 73042889}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.4871876, y: 0.5124922, z: -0.5124922, w: 0.4871876}
-  m_LocalPosition: {x: -7.0751076, y: 3.0344977, z: -0.41716206}
+  m_LocalRotation: {x: -0.5581183, y: 0.43417045, z: -0.43417045, w: 0.5581183}
+  m_LocalPosition: {x: -6.996, y: 3.151, z: -0.417}
   m_LocalScale: {x: 0.5085713, y: 0.50857127, z: 0.50857145}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -794,7 +794,7 @@ Transform:
   - {fileID: 1207762700}
   - {fileID: 219507123}
   m_Father: {fileID: 1139810162}
-  m_LocalEulerAnglesHint: {x: 0, y: 47.9, z: 0}
+  m_LocalEulerAnglesHint: {x: -14.24, y: 90, z: -90}
 --- !u!1 &73135899
 GameObject:
   m_ObjectHideFlags: 0
@@ -7237,7 +7237,7 @@ GameObject:
   - component: {fileID: 571175251}
   m_Layer: 0
   m_Name: Submarine
-  m_TagString: Interactable
+  m_TagString: sub
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
