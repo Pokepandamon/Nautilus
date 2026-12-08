@@ -135,6 +135,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "FogClear",
+                    "type": "Button",
+                    "id": "74d239c1-981c-4dd3-930f-0552a53b3469",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -608,6 +618,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Radar",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a877ded9-54ee-42fd-8d7b-cb9bdf8ac1ec",
+                    "path": "<Keyboard>/f",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "FogClear",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

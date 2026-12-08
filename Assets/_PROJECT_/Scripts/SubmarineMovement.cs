@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -40,10 +41,18 @@ public class SubmarineMovement : MonoBehaviour
 
     private float _currentFogDensity;
     private float _targetFogDensity;
+    private float _storedFogDensity;
+    private bool _fogCleared;
     private float _currentFogDensityDelta;
     private float[] _currentFogColor = new float[3];
     private Color _targetFogColor;
     private float[] _currentFogColorDelta = new float[3];
+    private InputAction _fogClearAction;
+    private SubmarineOxygen _oxygen;
+
+    [SerializeField]
+    private float _fogClearDensity;
+    [SerializeField] private float _fogClearTime;
 
     // Properties
 
@@ -75,6 +84,8 @@ public class SubmarineMovement : MonoBehaviour
         _harpoonAction =
             InputSystem.actions.FindAction("RightClick");
 
+        _fogClearAction = InputSystem.actions.FindAction("FogClear");
+
         // Fix: Re-enable turning after returning from the Village.
         if (_rotationalMovementAction != null)
         {
@@ -86,6 +97,7 @@ public class SubmarineMovement : MonoBehaviour
         }
 
         _submarineHealth = GetComponent<SubmarineHealth>();
+        _oxygen = GetComponent<SubmarineOxygen>();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -129,6 +141,13 @@ public class SubmarineMovement : MonoBehaviour
             _currentHarpoonSource.transform.SetParent(_harpoonSpawn);
 
             _currentHarpoonPoint = _currentHarpoon.transform.GetChild(0).gameObject;
+        }
+
+        if (_fogClearAction.WasPressedThisFrame() && !_fogCleared && _oxygen.UseFogClear())
+        {
+            StartCoroutine(ClearFog());
+            _targetFogDensity = _fogClearDensity;
+            _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
         }
 
         _currentFogDensity = _targetFogDensity - _currentFogDensity > 0
@@ -196,8 +215,12 @@ public class SubmarineMovement : MonoBehaviour
         if (other.CompareTag("KelpForest"))
         {
             Debug.Log("Entered the Kelp Forest");
-            _targetFogDensity = _fogValues[0];
-            _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
+            if (!_fogCleared)
+            {
+                _targetFogDensity = _fogValues[0];
+                _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
+            }
+            _storedFogDensity = _fogValues[0];
             _targetFogColor = _fogColors[0];
             _currentFogColorDelta[0] = Mathf.Abs(_targetFogColor.r - _currentFogColor[0]) / _fogAdjustmentTime;
             _currentFogColorDelta[1] = Mathf.Abs(_targetFogColor.g - _currentFogColor[1]) / _fogAdjustmentTime;
@@ -205,8 +228,12 @@ public class SubmarineMovement : MonoBehaviour
         }
         else if (other.CompareTag("SandyRocks"))
         {
-            _targetFogDensity = _fogValues[1];
-            _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
+            if (!_fogCleared)
+            {
+                _targetFogDensity = _fogValues[1];
+                _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
+            }
+            _storedFogDensity = _fogValues[1];
             _targetFogColor = _fogColors[1];
             _currentFogColorDelta[0] = Mathf.Abs(_targetFogColor.r - _currentFogColor[0]) / _fogAdjustmentTime;
             _currentFogColorDelta[1] = Mathf.Abs(_targetFogColor.g - _currentFogColor[1]) / _fogAdjustmentTime;
@@ -215,8 +242,12 @@ public class SubmarineMovement : MonoBehaviour
         }
         else if (other.CompareTag("BarnacleGarden"))
         {
-            _targetFogDensity = _fogValues[2];
-            _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
+            if (!_fogCleared)
+            {
+                _targetFogDensity = _fogValues[2];
+                _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
+            }
+            _storedFogDensity = _fogValues[2];
             _targetFogColor = _fogColors[2];
             _currentFogColorDelta[0] = Mathf.Abs(_targetFogColor.r - _currentFogColor[0]) / _fogAdjustmentTime;
             _currentFogColorDelta[1] = Mathf.Abs(_targetFogColor.g - _currentFogColor[1]) / _fogAdjustmentTime;
@@ -230,6 +261,16 @@ public class SubmarineMovement : MonoBehaviour
             }
             // Destroy(other.gameObject);
         }
+    }
+
+    private IEnumerator ClearFog()
+    {
+        _fogCleared = true;
+        StartCoroutine(CanvasUIManager.Instance.StartFogClear(_fogClearTime));
+        yield return new WaitForSeconds(_fogClearTime);
+        _fogCleared = false;
+        _targetFogDensity = _storedFogDensity;
+        _currentFogDensityDelta = Mathf.Abs(_targetFogDensity - _currentFogDensity) / _fogAdjustmentTime;
     }
 
     private void OnDestroy()
