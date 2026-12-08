@@ -90,18 +90,29 @@ public class Fish : MonoBehaviour
             arrivalDistance = 10f;
         }
 
-        if (_agent.RawWaypoints.Count > _agent.CurrentWaypointIndex + 1)
+        /*if (_agent.SmoothedWaypoints.Count > _agent.CurrentWaypointIndex + 1)
         {
-            Vector3 currentWaypoint = _agent.RawWaypoints[_agent.CurrentWaypointIndex];
-            Vector3 nextWaypoint = _agent.RawWaypoints[_agent.CurrentWaypointIndex + 1];
+            Vector3 currentWaypoint = _agent.SmoothedWaypoints[_agent._currentWaypointIndex];
+            Vector3 nextWaypoint = _agent.SmoothedWaypoints[_agent.CurrentWaypointIndex + 1];
 
-            if (Vector3.Distance(currentWaypoint, nextWaypoint) >
+            while (Vector3.Distance(currentWaypoint, nextWaypoint) >
                 Vector3.Distance(transform.position, nextWaypoint))
             {
-                Debug.Log("Oop you should get a new computer");
+                Debug.Log("Oop you should get a new computer (" + _agent._currentWaypointIndex + "/" + _agent.SmoothedWaypoints.Count + ")");
                 _agent._currentWaypointIndex += 1;
+
+                if (_agent.SmoothedWaypoints.Count > _agent.CurrentWaypointIndex + 1)
+                {
+                    currentWaypoint = _agent.SmoothedWaypoints[_agent.CurrentWaypointIndex];
+                    nextWaypoint = _agent.SmoothedWaypoints[_agent.CurrentWaypointIndex + 1];
+                }
+                else
+                {
+                    Debug.Log("Dude really?");
+                    nextWaypoint = currentWaypoint;
+                }
             }
-        }
+        }*/
 
         if (_hasDestination && Vector3.Distance(transform.position, _lastDestination) < arrivalDistance)
         {

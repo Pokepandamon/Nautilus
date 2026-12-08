@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Clam
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Calm
-  baseSellPrice: 1
+  baseSellPrice: 4

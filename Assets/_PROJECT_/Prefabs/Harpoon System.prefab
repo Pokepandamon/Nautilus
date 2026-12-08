@@ -366,6 +366,7 @@ MonoBehaviour:
   _ropeSource: {fileID: 1841561149373496314}
   _harpoonButt: {fileID: 799830036730136792}
   _harpoonDamping: 0.05
+  _breakClip: {fileID: 8300000, guid: b8a141f3d710303418d8e0d416bcb7b0, type: 3}
 --- !u!1 &5493192653027664060
 GameObject:
   m_ObjectHideFlags: 0

@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Narwhal
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Narwhal
-  baseSellPrice: 2
+  baseSellPrice: 20

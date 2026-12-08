@@ -131,7 +131,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeAgent
   <AgentType>k__BackingField: {fileID: 11400000, guid: 3443e49ddce354edc84bae0ee399dd4e, type: 2}
-  _speed: 2
+  _speed: 8
   _angularSpeed: 90
   _rotationOffset: {x: 90, y: 0, z: 0}
   _freezeRotationX: 0
@@ -139,6 +139,7 @@ MonoBehaviour:
   _freezeRotationZ: 0
   _isAvoidanceEnabled: 1
   _initialEuler: {x: 0, y: 0, z: 0}
+  _currentWaypointIndex: 0
 --- !u!114 &5179632407321166798
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -172,7 +173,9 @@ MonoBehaviour:
   - 10
   - 10
   _maxRoamDistance: 30
+  _minRoamDistance: 5
   _roamTurnSpeed: 60
+  _sleepWhenNotVisible: 1
   _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
   _debugFlags: {fileID: 11400000, guid: bb70b872d8c4c0142b160ad4da45c50c, type: 2}
 --- !u!114 &1358858535039751544
@@ -187,12 +190,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b615468d3a464112a6c627bfe07997af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Narwhal
-  _pathUpdateInterval: 1
+  _pathUpdateInterval: 0.25
   _nosePrefab: {fileID: 3890448506338263733, guid: 7a464607cc6d34980a8e0848ca6f299b, type: 3}
   _noseMount: {fileID: 5372373389988319462}
-  _noseSpeed: 20
+  _noseSpeed: 35
   _shootCooldown: 4
-  _fleeDistance: 4
+  _defensiveDistance: 30
+  _distanceCorrectionGain: 1
+  _approachBuffer: 0.5
 --- !u!1 &6319335298407389286
 GameObject:
   m_ObjectHideFlags: 0

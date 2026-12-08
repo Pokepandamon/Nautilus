@@ -6,16 +6,30 @@ using UnityEngine.InputSystem;
 
 public class VillageUIManager : MonoBehaviour
 {
+    // Fields
+
     public static VillageUIManager instance; 
 
     [SerializeField]public TextMeshProUGUI coinsText; 
     [SerializeField]public TextMeshProUGUI _speedCostsText;
     [SerializeField]public TextMeshProUGUI _harpoonCostsText;
     [SerializeField]public TextMeshProUGUI _stealthCostsText;
+    [SerializeField]public TextMeshProUGUI _speedLevelText;
+    [SerializeField]public TextMeshProUGUI _harpoonLevelText;
+    [SerializeField]public TextMeshProUGUI _stealthLevelText;
+    [SerializeField] private TextMeshProUGUI _oxygenLevelText;
+    [SerializeField] private TextMeshProUGUI _oxygenCostsText;
+    [SerializeField] private Button _oxygenButton;
 
     private SubStats subStats; 
     private TextMeshProUGUI fishBagText;
     private GameObject fishBagPanel;
+
+    // Properties
+
+    // Events / Delegates
+
+    // Monobehaviour Methods (Awake, Start, Update, ...)
 
     private void Awake()
     {
@@ -54,39 +68,67 @@ public class VillageUIManager : MonoBehaviour
         UpdateFishBagDisplay();
     }
 
+    // Public Methods
+
     public void UpdateUpgradeCosts(){
-        if(subStats == null){
-            return; 
-        }
+       if(subStats == null){
+           return;
+       }
 
-        if(_speedCostsText != null){
-            if (subStats.SpeedLevel < subStats.SpeedUpgradeCosts.Count){
-                _speedCostsText.text = "Cost: " + subStats.SpeedUpgradeCosts[subStats.SpeedLevel];}
-            else{
-                _speedCostsText.text = "MAX";
-            }
-        }
 
-        if(_harpoonCostsText != null){
-            if (subStats.HarpoonLevel < subStats.HarpoonUpgradeCosts.Count){
-                _harpoonCostsText.text = "Cost: " + subStats.HarpoonUpgradeCosts[subStats.HarpoonLevel];}
-            else{
-                _harpoonCostsText.text = "MAX";
-            }
-        }
+       if(_speedCostsText != null && _speedLevelText != null){
+           if (subStats.SpeedLevel < subStats.SpeedUpgradeCosts.Count){
+               _speedCostsText.text = "Cost: " + subStats.SpeedUpgradeCosts[subStats.SpeedLevel];
+               _speedLevelText.text = "Speed lvl: " + subStats.SpeedLevel;}
+           else{
+               _speedCostsText.text = "MAX";
+               _speedLevelText.text = "Speed lvl: 2";
+           }
+       }
 
-        if(_stealthCostsText != null){
-            if (subStats.StealthLevel < subStats.StealthUpgradeCosts.Count){
-                _stealthCostsText.text = "Cost: " + subStats.StealthUpgradeCosts[subStats.StealthLevel];}
-            else{
-                _stealthCostsText.text = "MAX";
-            }
-        }
-    }
+
+       if(_harpoonCostsText != null && _harpoonLevelText != null){
+           if (subStats.HarpoonLevel < subStats.HarpoonUpgradeCosts.Count){
+               _harpoonCostsText.text = "Cost: " + subStats.HarpoonUpgradeCosts[subStats.HarpoonLevel];
+               _harpoonLevelText.text = "Harpoon lvl: " + subStats.HarpoonLevel;}
+           else{
+               _harpoonCostsText.text = "MAX";
+               _harpoonLevelText.text = "Harpoon lvl: 2";
+           }
+       }
+
+
+       if(_stealthCostsText != null && _stealthLevelText != null){
+           if (subStats.StealthLevel < subStats.StealthUpgradeCosts.Count){
+               _stealthCostsText.text = "Cost: " + subStats.StealthUpgradeCosts[subStats.StealthLevel];
+               _stealthLevelText.text = "Stealth lvl: " + subStats.StealthLevel;}
+           else{
+               _stealthCostsText.text = "MAX";
+               _stealthLevelText.text = "Stealth lvl: 2";
+           }
+       }
+
+       UpdateOxygenRow();
+   }
 
     public void OnSellFishButtonClicked(){       
         if (InventoryManager.instance != null){
             InventoryManager.instance.SellFishBag();}
+    }
+
+    // Private Methods
+
+    private void UpdateOxygenRow()
+    {
+        if (_oxygenLevelText == null || _oxygenCostsText == null || _oxygenButton == null)
+        {
+            return;
+        }
+
+        bool canUpgrade = subStats.TryGetNextOxygenTier(out var nextTier);
+        _oxygenLevelText.text = $"Oxygen lvl {subStats.OxygenLevel + 1}:";
+        _oxygenCostsText.text = canUpgrade ? $"Cost : {nextTier.Cost}" : "MAX";
+        _oxygenButton.interactable = canUpgrade;
     }
 
     private void CreateFishBagDisplay()

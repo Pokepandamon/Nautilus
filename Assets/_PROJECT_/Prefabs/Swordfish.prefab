@@ -55,13 +55,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.NavVolumeAgent
   <AgentType>k__BackingField: {fileID: 11400000, guid: 3443e49ddce354edc84bae0ee399dd4e, type: 2}
-  _speed: 4
+  _speed: 6
   _angularSpeed: 180
   _rotationOffset: {x: 0, y: 0, z: 0}
   _freezeRotationX: 0
   _freezeRotationY: 0
   _freezeRotationZ: 0
   _isAvoidanceEnabled: 0
+  _initialEuler: {x: 0, y: 0, z: 0}
+  _currentWaypointIndex: 0
 --- !u!114 &721923650434909784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95,7 +97,9 @@ MonoBehaviour:
   - 5
   - 5
   _maxRoamDistance: 30
+  _minRoamDistance: 5
   _roamTurnSpeed: 60
+  _sleepWhenNotVisible: 1
   _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
   _debugFlags: {fileID: 11400000, guid: bb70b872d8c4c0142b160ad4da45c50c, type: 2}
 --- !u!114 &2782120112830780301
@@ -110,7 +114,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dcd97f3baa1d47418a0f4b7dc5798ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Swordfish
-  _updateInterval: 2
+  _updateInterval: 1
   _targetMoveThreshold: 3
 --- !u!136 &8324844881215747031
 CapsuleCollider:

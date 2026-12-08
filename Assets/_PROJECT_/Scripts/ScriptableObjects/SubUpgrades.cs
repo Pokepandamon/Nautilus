@@ -1,9 +1,62 @@
+using System;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "SubUpgrades", menuName = "Scriptable Objects/SubUpgrades")]
 public class SubUpgrades : ScriptableObject
 {
+    // Fields
+
     public int Speed;
     public int Stealth;
     public int Harpoon;
+    [Min(0)] public int Oxygen;
+
+    [SerializeField, Min(1)] private int _baseOxygenSeconds = 90;
+    [SerializeField] private OxygenTier[] _oxygenTiers =
+    {
+        new OxygenTier { CapacitySeconds = 120, Cost = 5 },
+        new OxygenTier { CapacitySeconds = 150, Cost = 12 },
+        new OxygenTier { CapacitySeconds = 180, Cost = 25 }
+    };
+
+    // Properties
+
+    public int OxygenCapacitySeconds
+    {
+        get
+        {
+            int level = Mathf.Clamp(Oxygen, 0, _oxygenTiers.Length);
+            return level == 0 ? _baseOxygenSeconds : _oxygenTiers[level - 1].CapacitySeconds;
+        }
+    }
+
+    // Events / Delegates
+
+    // Monobehaviour Methods (Awake, Start, Update, ...)
+
+    // Public Methods
+
+    public bool TryGetNextOxygenTier(out OxygenTier tier)
+    {
+        int level = Mathf.Max(0, Oxygen);
+        if (level < _oxygenTiers.Length)
+        {
+            tier = _oxygenTiers[level];
+            return true;
+        }
+
+        tier = default;
+        return false;
+    }
+
+    // Private Methods
+
+    // Types
+
+    [Serializable]
+    public struct OxygenTier
+    {
+        [Min(1)] public int CapacitySeconds;
+        [Min(0)] public int Cost;
+    }
 }
