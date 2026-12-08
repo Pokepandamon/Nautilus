@@ -6,6 +6,7 @@ public class Radar : MonoBehaviour
 {
     // Fields
     [SerializeField] private Transform _subTransform;
+    [SerializeField] private Transform _pointerTransform;
     [SerializeField] private float _capsuleMaxY;
     [SerializeField] private float _capsuleMinY;
     [SerializeField] private float _capsuleRadius;
@@ -27,6 +28,8 @@ public class Radar : MonoBehaviour
 
     private void Update()
     {
+        // subtract 90 because of the way the sub prefab is rotated
+        _pointerTransform.rotation = Quaternion.Euler(0, 0, -_subTransform.eulerAngles.y - 90);
         if (_radarAction.WasPressedThisFrame())
         {
             Scan();
@@ -40,7 +43,10 @@ public class Radar : MonoBehaviour
     {
         foreach (Transform child in transform)
         {
-            Destroy(child.gameObject);
+            if (child.gameObject != _pointerTransform.gameObject)
+            {
+                Destroy(child.gameObject);
+            }
         }
 
         Vector3 top = new Vector3(_subTransform.position.x, _capsuleMaxY, _subTransform.position.z);
