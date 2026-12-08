@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class Radar : MonoBehaviour
 {
@@ -8,8 +9,10 @@ public class Radar : MonoBehaviour
     [SerializeField] private float _capsuleMaxY;
     [SerializeField] private float _capsuleMinY;
     [SerializeField] private float _capsuleRadius;
+    [SerializeField] private GameObject _pingPrefab;
 
     private InputAction _radarAction;
+    private RectTransform _rectTransform;
 
     // Properties
 
@@ -19,6 +22,7 @@ public class Radar : MonoBehaviour
     private void Awake()
     {
         _radarAction = InputSystem.actions.FindAction("Radar");
+        _rectTransform = GetComponent<RectTransform>();
     }
 
     private void Update()
@@ -34,6 +38,11 @@ public class Radar : MonoBehaviour
     // Private Methods
     private void Scan()
     {
+        foreach (Transform child in transform)
+        {
+            Destroy(child.gameObject);
+        }
+
         Vector3 top = new Vector3(_subTransform.position.x, _capsuleMaxY, _subTransform.position.z);
         Vector3 bottom = new Vector3(_subTransform.position.x, _capsuleMinY, _subTransform.position.z);
         Collider[] colliders = Physics.OverlapCapsule(top, bottom, _capsuleRadius);
@@ -42,8 +51,13 @@ public class Radar : MonoBehaviour
             Fish fish = collider.GetComponent<Fish>();
             if (fish != null)
             {
-                // do something with the fish
-                Debug.Log("Fish detected: " + fish.name);
+                Vector3 fishPosition = fish.transform.position;
+                Vector3 subPosition = _subTransform.position;
+                float x = (fishPosition.x - subPosition.x) / (_capsuleRadius * 2) * _rectTransform.rect.width;
+                float y = (fishPosition.z - subPosition.z) / (_capsuleRadius * 2) * _rectTransform.rect.height;
+
+                GameObject ping = Instantiate(_pingPrefab, transform);
+                ping.GetComponent<RectTransform>().anchoredPosition = new Vector2(x, y);
             }
         }
     }

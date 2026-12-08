@@ -17788,7 +17788,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -17828,6 +17828,7 @@ MonoBehaviour:
   _capsuleMaxY: 510
   _capsuleMinY: -50
   _capsuleRadius: 50
+  _pingPrefab: {fileID: 7537680735222412616, guid: 2cb2b622dd07f41ff9da62da45c6672a, type: 3}
 --- !u!1 &1598765860
 GameObject:
   m_ObjectHideFlags: 0
