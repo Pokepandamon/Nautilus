@@ -1927,10 +1927,6 @@ PrefabInstance:
       value: Narwhal (1)
       objectReference: {fileID: 0}
     - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.4999999
-      objectReference: {fileID: 0}
-    - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 193
       objectReference: {fileID: 0}
@@ -3677,10 +3673,6 @@ PrefabInstance:
       value: Narwhal (4)
       objectReference: {fileID: 0}
     - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.5000001
-      objectReference: {fileID: 0}
-    - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 271.7
       objectReference: {fileID: 0}
@@ -5175,10 +5167,6 @@ PrefabInstance:
     - target: {fileID: 1471828758021267872, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
       propertyPath: m_Name
       value: Narwhal (2)
-      objectReference: {fileID: 0}
-    - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.4999999
       objectReference: {fileID: 0}
     - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7396,10 +7384,6 @@ PrefabInstance:
       value: Narwhal
       objectReference: {fileID: 0}
     - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.5000001
-      objectReference: {fileID: 0}
-    - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 299.2
       objectReference: {fileID: 0}
@@ -8429,10 +8413,6 @@ PrefabInstance:
     - target: {fileID: 1471828758021267872, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
       propertyPath: m_Name
       value: Narwhal (3)
-      objectReference: {fileID: 0}
-    - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.4999999
       objectReference: {fileID: 0}
     - target: {fileID: 3514301722931278125, guid: 65d458e2624994ab78be2604d2f768b0, type: 3}
       propertyPath: m_LocalPosition.x
