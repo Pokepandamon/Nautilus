@@ -148,11 +148,12 @@ public class CanvasUIManager : MonoBehaviour {
 
     public void RestartGame(){
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Title");
+        SceneManager.LoadScene("Village_testing");
     }
 
     public void QuitGame(){
-        Application.Quit();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Title");
     }
 
     public void ResumeGame(){

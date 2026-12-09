@@ -20,7 +20,7 @@ public class Stage1Boss : MonoBehaviour
         Tiring,
         Defensive
     }
-    
+
     // Fields
     [SerializeField] private float _fleeDistance = 6f;
     [SerializeField] private float _fleeRepathInterval = 0.5f;
@@ -46,7 +46,7 @@ public class Stage1Boss : MonoBehaviour
     [SerializeField] private AudioClip _fireClip;
     [SerializeField] private AudioClip _engageClip;
     [SerializeField] private AudioClip _disengageClip;
-    
+
     private Fish _fish;
     private Transform _submarine;
     private float _nextFleeRepathTime;
@@ -59,18 +59,62 @@ public class Stage1Boss : MonoBehaviour
     private float _effectiveCommunicationDistance;
     private float _effectiveDetectionDistance;
     private float _effectiveDisengageDistance;
-    private Renderer _objectRenderer;
+    //private Renderer _objectRenderer;
     private Stage1BossAnimator _animator;
 
     private static List<Stage1Boss> _bosses = new List<Stage1Boss>();
     private static float _ambientCooldown;
     private static float _soundEffectCooldown;
-    
+
     public Stage1BossStates CurrentState = Stage1BossStates.Patrolling;
 
     // Properties
 
     // Events / Delegates
+    [ContextMenu("Generate Combined Collider")]
+    public void GenerateCollider()
+    {
+        MeshFilter[] meshFilters = GetComponentsInChildren<MeshFilter>();
+        CombineInstance[] combine = new CombineInstance[meshFilters.Length];
+
+        for (int i = 0; i < meshFilters.Length; i++)
+        {
+            if (meshFilters[i].sharedMesh == null) continue;
+
+            combine[i].mesh = meshFilters[i].sharedMesh;
+            combine[i].transform = transform.worldToLocalMatrix * meshFilters[i].transform.localToWorldMatrix;
+        }
+
+        Mesh combinedMesh = new Mesh();
+        combinedMesh.name = gameObject.name + "_CombinedCollider";
+        combinedMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        combinedMesh.CombineMeshes(combine);
+
+#if UNITY_EDITOR
+        // Create a folder for generated meshes if it doesn't exist
+        if (!AssetDatabase.IsValidFolder("Assets/_PROJECT_/Meshes"))
+        {
+            // AssetDatabase.CreateFolder("Assets/_PROJECT_", "GeneratedColliders");
+        }
+
+        // Save the mesh as a permanent asset file on disk
+        string path = $"Assets/_PROJECT_/Meshes/{combinedMesh.name}.asset";
+        AssetDatabase.CreateAsset(combinedMesh, path);
+        AssetDatabase.SaveAssets();
+#endif
+
+        MeshCollider meshCollider = GetComponent<MeshCollider>();
+        if (meshCollider == null)
+            meshCollider = gameObject.AddComponent<MeshCollider>();
+
+        meshCollider.sharedMesh = combinedMesh;
+
+#if UNITY_EDITOR
+        // Mark the object dirty so Unity knows the prefab/scene changed
+        EditorUtility.SetDirty(this);
+        EditorUtility.SetDirty(meshCollider);
+#endif
+    }
 
     // Monobehaviour Methods (Awake, Start, Update, ...)
     private void Awake()
@@ -82,7 +126,7 @@ public class Stage1Boss : MonoBehaviour
         _navVolumeAgent.MovementTurnSpeed = _rotationSpeed;
         _speedModifier = 1.0f;
         _currentShotCooldown = _shotCooldown;
-        _objectRenderer = GetComponent<Renderer>();
+        //_objectRenderer = GetComponent<Renderer>();
         _animator = GetComponent<Stage1BossAnimator>();
         _audioSource = GetComponent<AudioSource>();
         _ambientCooldown = 0f;
@@ -98,7 +142,8 @@ public class Stage1Boss : MonoBehaviour
     private void FixedUpdate()
     {
         _ambientCooldown = Mathf.Clamp(_ambientCooldown - Time.deltaTime / _bosses.Count, 0, _ambientCooldown);
-        _soundEffectCooldown = Mathf.Clamp(_soundEffectCooldown - Time.deltaTime / _bosses.Count, 0, _soundEffectCooldown);
+        _soundEffectCooldown =
+            Mathf.Clamp(_soundEffectCooldown - Time.deltaTime / _bosses.Count, 0, _soundEffectCooldown);
         ChangeState();
         if (CurrentState != Stage1BossStates.Pursuing)
         {
@@ -111,19 +156,22 @@ public class Stage1Boss : MonoBehaviour
         }
         else
         {
-            _navVolumeAgent._speed = _speed * (1 - (1 -_speedModifier) / 2);
+            _navVolumeAgent._speed = _speed * (1 - (1 - _speedModifier) / 2);
         }
-        
+
         if (CurrentState == Stage1BossStates.Patrolling)
         {
             PatrollingUpdate();
-        }else if (CurrentState == Stage1BossStates.Pursuing)
+        }
+        else if (CurrentState == Stage1BossStates.Pursuing)
         {
             PursuingUpdate();
-        }else if (CurrentState == Stage1BossStates.Fleeing)
+        }
+        else if (CurrentState == Stage1BossStates.Fleeing)
         {
             FleeingUpdate();
-        }else if (CurrentState == Stage1BossStates.Tiring)
+        }
+        else if (CurrentState == Stage1BossStates.Tiring)
         {
             TiringUpdate();
         }
@@ -150,7 +198,8 @@ public class Stage1Boss : MonoBehaviour
                 bool foundAlly = false;
                 foreach (Stage1Boss member in _bosses)
                 {
-                    if (member != this && Vector3.Distance(transform.position, member.transform.position) <= _communicationDistance)
+                    if (member != this && Vector3.Distance(transform.position, member.transform.position) <=
+                        _communicationDistance)
                     {
                         member.CurrentState = Stage1BossStates.Pursuing;
                         member._navVolumeAgent._freezeRotationX = true;
@@ -159,11 +208,13 @@ public class Stage1Boss : MonoBehaviour
                         foundAlly = true;
                     }
                 }
-                
+
                 if (!foundAlly)
                 {
                     CurrentState = Stage1BossStates.Fleeing;
-                }else{
+                }
+                else
+                {
                     CurrentState = Stage1BossStates.Pursuing;
                     _navVolumeAgent._freezeRotationX = true;
                     _navVolumeAgent._freezeRotationY = true;
@@ -175,9 +226,13 @@ public class Stage1Boss : MonoBehaviour
                     }
                 }
             }
-        }else if (CurrentState == Stage1BossStates.Pursuing)
+        }
+        else if (CurrentState == Stage1BossStates.Pursuing)
         {
-            if (subDistance > _looseDistance || (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)&& Vector3.Distance(transform.position, _currentPatrolTarget) < Vector3.Distance(_submarine.position, _currentPatrolTarget))
+            if (subDistance > _looseDistance ||
+                (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance) &&
+                Vector3.Distance(transform.position, _currentPatrolTarget) <
+                Vector3.Distance(_submarine.position, _currentPatrolTarget))
             {
                 CurrentState = Stage1BossStates.Patrolling;
                 if (_soundEffectCooldown == 0f)
@@ -185,6 +240,7 @@ public class Stage1Boss : MonoBehaviour
                     _audioSource.PlayOneShot(_disengageClip);
                     _soundEffectCooldown = 10f;
                 }
+
                 _navVolumeAgent._freezeRotationX = false;
                 _navVolumeAgent._freezeRotationY = false;
                 _navVolumeAgent._freezeRotationZ = false;
@@ -199,7 +255,8 @@ public class Stage1Boss : MonoBehaviour
                     _soundEffectCooldown = 10f;
                 }
             }
-        }else if (CurrentState == Stage1BossStates.Fleeing)
+        }
+        else if (CurrentState == Stage1BossStates.Fleeing)
         {
             if (subDistance <= _looseDistance)
             {
@@ -213,7 +270,8 @@ public class Stage1Boss : MonoBehaviour
             {
                 CurrentState = Stage1BossStates.Patrolling;
             }
-        }else if (CurrentState == Stage1BossStates.Tiring)
+        }
+        else if (CurrentState == Stage1BossStates.Tiring)
         {
             if (subDistance <= _looseDistance)
             {
@@ -235,9 +293,12 @@ public class Stage1Boss : MonoBehaviour
                 CurrentState = Stage1BossStates.Patrolling;
             }
         }
-        else if(CurrentState == Stage1BossStates.Defensive)
+        else if (CurrentState == Stage1BossStates.Defensive)
         {
-            if (subDistance > _looseDistance || (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance)&& Vector3.Distance(transform.position, _currentPatrolTarget) < Vector3.Distance(_submarine.position, _currentPatrolTarget))
+            if (subDistance > _looseDistance ||
+                (Vector3.Distance(transform.position, _currentPatrolTarget) > _disengageDistance) &&
+                Vector3.Distance(transform.position, _currentPatrolTarget) <
+                Vector3.Distance(_submarine.position, _currentPatrolTarget))
             {
                 CurrentState = Stage1BossStates.Patrolling;
                 if (_soundEffectCooldown == 0f)
@@ -245,6 +306,7 @@ public class Stage1Boss : MonoBehaviour
                     _audioSource.PlayOneShot(_disengageClip);
                     _soundEffectCooldown = 10f;
                 }
+
                 _navVolumeAgent._rotationOffset.y = 0;
             }
         }
@@ -257,7 +319,7 @@ public class Stage1Boss : MonoBehaviour
 
     private void PatrollingUpdate()
     {
-        _objectRenderer.material.color = Color.blue;
+        //_objectRenderer.material.color = Color.blue;
         _speedModifier = Mathf.Clamp(_speedModifier + Time.deltaTime * _speedRecoveryRate / 2, 0, 1f);
         _fish.SetDestination(_currentPatrolTarget);
         _fleeTime = Mathf.Clamp(_fleeTime - Time.deltaTime / 2, 0f, _fleeTime);
@@ -267,7 +329,7 @@ public class Stage1Boss : MonoBehaviour
 
     private void PursuingUpdate()
     {
-        _objectRenderer.material.color = Color.red;
+        // _objectRenderer.material.color = Color.red;
         //Debug.Log("Pursuing update");
         Vector3 direction = (transform.position - _submarine.position).normalized;
         if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending)
@@ -279,16 +341,17 @@ public class Stage1Boss : MonoBehaviour
                 Debug.Log("Ran into a problem with making the S1B backup");
             }
         }
-        
+
         //transform.LookAt(_submarine);
-        
+
         Quaternion targetRotation = Quaternion.LookRotation(-direction);
 
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
-        
+        transform.rotation =
+            Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+
         _navVolumeAgent._initialEuler = transform.rotation.eulerAngles;
-        
-        
+
+
         _currentShotCooldown = Mathf.Clamp(_currentShotCooldown - Time.deltaTime, 0f, _currentShotCooldown);
         if (_currentShotCooldown == 0f)
         {
@@ -300,7 +363,7 @@ public class Stage1Boss : MonoBehaviour
 
     private void FleeingUpdate()
     {
-        _objectRenderer.material.color = Color.green;
+        // _objectRenderer.material.color = Color.green;
         Vector3 direction = (transform.position - _submarine.position).normalized;
         // Vector3 destination = transform.position + direction * _fleeDistance;
         if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending)
@@ -312,12 +375,13 @@ public class Stage1Boss : MonoBehaviour
                 Debug.Log("Ran into a problem with making the S1B backup");
             }
         }
+
         _fleeTime += Time.deltaTime;
     }
 
     private void TiringUpdate()
     {
-        _objectRenderer.material.color = Color.lightBlue;
+        //_objectRenderer.material.color = Color.lightBlue;
         _speedModifier = Mathf.Clamp(_speedModifier - Time.deltaTime * _speedRecoveryRate, _minimumSpeedModifier, 1f);
         Vector3 direction = (transform.position - _submarine.position).normalized;
         if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending)
@@ -329,14 +393,16 @@ public class Stage1Boss : MonoBehaviour
                 Debug.Log("Ran into a problem with making the S1B backup");
             }
         }
+
         _fleeTime += Time.deltaTime;
     }
 
     private void DefensiveUpdate()
     {
-        _objectRenderer.material.color = Color.orange;
+        //_objectRenderer.material.color = Color.orange;
         Vector3 direction = (transform.position - _submarine.position).normalized;
-        if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending && Vector3.Distance(transform.position, _submarine.position) < _defensiveDistance / 1.5f)
+        if (Time.time >= _nextFleeRepathTime && !_navVolumeAgent.IsPathPending &&
+            Vector3.Distance(transform.position, _submarine.position) < _defensiveDistance / 1.5f)
         {
             _nextFleeRepathTime = Time.time + _fleeRepathInterval;
             Vector3 destination = _submarine.position + direction * _defensiveDistance / 1.5f;
@@ -345,13 +411,14 @@ public class Stage1Boss : MonoBehaviour
                 Debug.Log("Ran into a problem with making the S1B backup");
             }
         }
-        
+
         Quaternion targetRotation = Quaternion.LookRotation(-direction);
 
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
-        
+        transform.rotation =
+            Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+
         _navVolumeAgent._initialEuler = transform.rotation.eulerAngles;
-        
+
         _currentShotCooldown = Mathf.Clamp(_currentShotCooldown - 3 * Time.deltaTime, 0f, _currentShotCooldown);
         if (_currentShotCooldown == 0f)
         {
@@ -369,19 +436,22 @@ public class Stage1Boss : MonoBehaviour
                 Gizmos.DrawSphere(transform.position, _detectionDistance);
                 Gizmos.color = ChangeAlpha(Color.blue, 0.25f);
                 Gizmos.DrawSphere(transform.position, _communicationDistance);
-            }else if (CurrentState == Stage1BossStates.Pursuing)
+            }
+            else if (CurrentState == Stage1BossStates.Pursuing)
             {
                 Gizmos.color = ChangeAlpha(Color.green, 0.25f);
                 Gizmos.DrawSphere(transform.position, _looseDistance);
                 Gizmos.color = ChangeAlpha(Color.darkGreen, 0.25f);
                 Gizmos.DrawSphere(_currentPatrolTarget, _disengageDistance);
-            }else if (CurrentState == Stage1BossStates.Fleeing)
+            }
+            else if (CurrentState == Stage1BossStates.Fleeing)
             {
                 Gizmos.color = ChangeAlpha(Color.green, 0.25f);
                 Gizmos.DrawSphere(transform.position, _looseDistance);
                 Handles.Label(transform.position + Vector3.up * 10, (_timeTillTire - _fleeTime).ToString());
                 Handles.Label(transform.position + Vector3.up * 5, _speedModifier.ToString());
-            }else if (CurrentState == Stage1BossStates.Tiring)
+            }
+            else if (CurrentState == Stage1BossStates.Tiring)
             {
                 Gizmos.color = ChangeAlpha(Color.green, 0.25f);
                 Gizmos.DrawSphere(transform.position, _looseDistance);
@@ -389,7 +459,8 @@ public class Stage1Boss : MonoBehaviour
                 Gizmos.DrawSphere(transform.position, _detectionDistance);
                 Handles.Label(transform.position + Vector3.up * 10, (_timeTillTire - _fleeTime).ToString());
                 Handles.Label(transform.position + Vector3.up * 5, _speedModifier.ToString());
-            }else if (CurrentState == Stage1BossStates.Defensive)
+            }
+            else if (CurrentState == Stage1BossStates.Defensive)
             {
                 Gizmos.color = ChangeAlpha(Color.green, 0.25f);
                 Gizmos.DrawSphere(transform.position, _looseDistance);
@@ -419,10 +490,11 @@ public class Stage1Boss : MonoBehaviour
     private IEnumerator AmbientGrowl()
     {
         yield return new WaitForSeconds(Random.Range(_minAmbientGap, _maxAmbientGap));
-        while(_ambientCooldown > 0f)
+        while (_ambientCooldown > 0f)
         {
             yield return new WaitForSeconds(_ambientCooldown);
         }
+
         _ambientCooldown = 20f;
         _audioSource.PlayOneShot(_ambientGrowl);
     }

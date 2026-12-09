@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1676655784ae2f4d9de365479634231, type: 3}
   m_Name: VillageState
   m_EditorClassIdentifier: Assembly-CSharp::VillageState
-  TimesVisited: 0
+  TimesVisited: 2
+  S1BUpgradeGiven: 0

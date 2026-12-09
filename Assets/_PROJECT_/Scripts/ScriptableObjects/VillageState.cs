@@ -4,4 +4,5 @@ using UnityEngine;
 public class VillageState : ScriptableObject
 {
     public int TimesVisited;
+    public bool S1BUpgradeGiven;
 }

@@ -14,9 +14,13 @@ public class S1BNPC : InteractableBase
     [SerializeField] private Transform _normalPosition;
     [SerializeField] private float textSpeed;
     [SerializeField] private GameObject _normalGUI;
+
+    [SerializeField] private FishData _S1BData;
     //private Renderer _renderer;
     
     private int _tutorialProgress;
+    private int _mesasaurProgress;
+    private int _hintProgress;
     private GameObject _button1;
     private TMP_Text _button1Text;
     private GameObject _button2;
@@ -25,6 +29,7 @@ public class S1BNPC : InteractableBase
     private TMP_Text _button3Text;
     private Coroutine _currentCoroutine;
     private TMP_Text textBox;
+    private Vector3 _defaultCameraStart;
 
     private Animator _animator; 
         
@@ -47,10 +52,15 @@ public class S1BNPC : InteractableBase
     }
     void Start()
     {
+        _defaultCameraStart = PlayerCamera.Instance.transform.position;
+        //Debug.Log("You have gone to the village " + _state.TimesVisited + " time(s)");
         if (_state.TimesVisited == 0)
         {
+            PlayerCamera.Instance.Animator.enabled = true;
+            _mesasaurProgress = -2;
+            _hintProgress = -2;
             _animator.SetTrigger("Greeting");
-            transform.position = _firstTimePosition.position;
+             transform.position = _firstTimePosition.position;
             _tutorialScreen.SetActive(true);
             _button2Text.text = "Next";
             _button2.SetActive(true);
@@ -58,35 +68,127 @@ public class S1BNPC : InteractableBase
             Cursor.visible = true;
             Time.timeScale = 1f;
             PlayerCamera.Instance.Disabled = true;
-            _currentCoroutine = StartCoroutine(ShowText("Hello! Welcome to San Fluid Obispo! It's so nice for you to have volunteered to catch the MECHA-ORCA"));
+            _currentCoroutine = StartCoroutine(ShowText("Hello! Welcome to San Fluid Obispo! It's so nice for you to have volunteered to catch the <#FF0000>MECHA-ORCA</color>"));
         }
         else
         {
+            _normalGUI.SetActive(true);
+            _tutorialProgress = -1;
             transform.position = _normalPosition.position;
         }
 
         //_renderer.enabled = true;
         
         // TODO: Uncomment
-        // _state.TimesVisited++;
+        _state.TimesVisited = _state.TimesVisited + 1;
+        //Debug.Log("You have gone to the village " + _state.TimesVisited + " time(s)");
     }
     
     // Public Methods
     public override void Interact(){
         if (_tutorialProgress > 0)
         {
+            _mesasaurProgress = -2;
+            _hintProgress = -2;
             _button2Text.text = "Exit";
             _tutorialScreen.SetActive(true);
             _button2.SetActive(true);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            PlayerCamera.Instance.Disabled = true;
+            VillageUIManager.instance.InventoryHint.SetActive(false);
             _currentCoroutine = StartCoroutine(ShowText("Once you are ready, <#FFD700>interact with your submarine</color> to dive into the valley and start your journey!"));
+        }
+        else
+        {
+            //Debug.Log(InventoryManager.instance.fishBag.FindIndex(e => e.fishData.Equals(_S1BData)));
+            if (InventoryManager.instance.fishBag.FindIndex(e => e.fishData.Equals(_S1BData)) != -1)
+            {
+                //Debug.Log(_state.S1BUpgradeGiven);
+                if (!_state.S1BUpgradeGiven)
+                {
+                    _mesasaurProgress = 0;
+                    _hintProgress = -2;
+                    _button1Text.text = "Yes";
+                    _button2Text.text = "No";
+                    _tutorialScreen.SetActive(true);
+                    _button1.SetActive(true);
+                    _button2.SetActive(true);
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                    PlayerCamera.Instance.Disabled = true;
+                    VillageUIManager.instance.InventoryHint.SetActive(false);
+                    _currentCoroutine = StartCoroutine(ShowText("Woah, did you catch the dreaded <#FF0000>Mezasaur</color>?"));
+                }
+                else
+                {
+                    _mesasaurProgress = -3;
+                    _hintProgress = -2;
+                    _button1Text.text = "Sell";
+                    _button2Text.text = "Ask for help";
+                    _tutorialScreen.SetActive(true);
+                    _button1.SetActive(true);
+                    _button2.SetActive(true);
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                    PlayerCamera.Instance.Disabled = true;
+                    VillageUIManager.instance.InventoryHint.SetActive(false);
+                    _currentCoroutine = StartCoroutine(ShowText("Is that another <#FF0000>Mezasaur</color>? I'd buy it for " + _S1BData.baseSellPrice + " coins"));
+                }
+            }
+            else
+            {
+                _mesasaurProgress = -2;
+                _hintProgress = 0;
+                _button2Text.text = "Next";
+                _tutorialScreen.SetActive(true);
+                _button2.SetActive(true);
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                PlayerCamera.Instance.Disabled = true;
+                VillageUIManager.instance.InventoryHint.SetActive(false);
+                _currentCoroutine = StartCoroutine(ShowText("Oh you're needing help with the <#FF0000>Mezasaurs</color> in the Barnacle Gardens? Ya, I can help"));
+            }
         }
     }
     
     public void PressButton1()
     {
-        
+        switch (_mesasaurProgress)
+        {
+            case -4:
+                StopCoroutine(_currentCoroutine);
+                _mesasaurProgress = -2;
+                _hintProgress = 0;
+                _button2Text.text = "Next";
+                _tutorialScreen.SetActive(true);
+                _button2.SetActive(true);
+                _button1.SetActive(false);
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                PlayerCamera.Instance.Disabled = true;
+                VillageUIManager.instance.InventoryHint.SetActive(false);
+                _currentCoroutine = StartCoroutine(ShowText("Oh you're needing help with the <#FF0000>Mezasaurs</color> in the Barnacle Gardens? Ya, I can help with that"));
+                break;
+            case -3:
+                StopCoroutine(_currentCoroutine);
+                _currentCoroutine = StartCoroutine(ShowText("Pleasure doing business"));
+                InventoryManager.instance.SellSpecificFish(_S1BData, 0);
+                _button1Text.text = "Ask for Hints";
+                _button2Text.text = "Exit";
+                _mesasaurProgress = -4;
+                break;
+            case 0:
+                _state.S1BUpgradeGiven = true;
+                StopCoroutine(_currentCoroutine);
+                _currentCoroutine = StartCoroutine(ShowText("Awesome! I'll take that and upgrade your sub with its scales! It should be able to <#FFD700>reflect lasers</color> now!"));
+                _button2Text.text = "Next";
+                _mesasaurProgress = 1;
+                InventoryManager.instance.fishBag.RemoveAt(InventoryManager.instance.fishBag.FindIndex(e => e.fishData.Equals(_S1BData)));
+                // TODO: Give reflection upgrade
+                _button1.SetActive(false);
+                break;
+        }
     }
     
     public void PressButton2()
@@ -95,7 +197,7 @@ public class S1BNPC : InteractableBase
         {
             case 0:
                 StopCoroutine(_currentCoroutine);
-                _currentCoroutine = StartCoroutine(ShowText("That dastardly beast has terrorized us for too long, Dr. Fish tried to save us but..."));
+                _currentCoroutine = StartCoroutine(ShowText("That dastardly beast has terrorized us for too long, Dr. Fisher tried to save us but..."));
                 break;
             case 1:
                 StopCoroutine(_currentCoroutine);
@@ -119,12 +221,12 @@ public class S1BNPC : InteractableBase
                 break;
             case 5:
                 StopCoroutine(_currentCoroutine);
-                _currentCoroutine = StartCoroutine(ShowText("Be careful. I've heard that to even hope to catch the MECHA-ORCA you'll have to catch a fearsome beast in the Barnacle Gardens"));
+                _currentCoroutine = StartCoroutine(ShowText("Be careful. I've heard that to even hope to catch the <#FF0000>MECHA-ORCA</color> you'll have to catch a fearsome beast in the Barnacle Gardens"));
                 // TODO: Camera Pan to Megan
                 break;
             case 6:
                 StopCoroutine(_currentCoroutine);
-                _currentCoroutine = StartCoroutine(ShowText("If you end up catching that beast <#FFD700>talk to me</color> and I might be able to upgrade your sub to be able to beat the MECHA-ORCA"));
+                _currentCoroutine = StartCoroutine(ShowText("If you end up catching that beast <#FFD700>talk to me</color> and I might be able to upgrade your sub to be able to beat the <#FF0000>MECHA-ORCA</color>"));
                 // TODO: Camera Pan to Megan
                 break;
             case 7:
@@ -139,6 +241,7 @@ public class S1BNPC : InteractableBase
                 PlayerCamera.Instance.Animator.Play("PanNormal");
                 break;
             case 9:
+                PlayerCamera.Instance.transform.position = _defaultCameraStart;
                 _button2.SetActive(false);
                 _tutorialScreen.SetActive(false);
                 Cursor.lockState = CursorLockMode.Locked;
@@ -146,10 +249,109 @@ public class S1BNPC : InteractableBase
                 Time.timeScale = 1;
                 PlayerCamera.Instance.Disabled = false;
                 _normalGUI.SetActive(true);
+                PlayerCamera.Instance.Animator.enabled = false;
+                break;
+            case >= 10:
+                _button2.SetActive(false);
+                _tutorialScreen.SetActive(false);
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                Time.timeScale = 1;
+                PlayerCamera.Instance.Disabled = false;
+                _normalGUI.SetActive(true);
+                VillageUIManager.instance.InventoryHint.SetActive(true);
+                PlayerCamera.Instance.Animator.enabled = false;
+                StopCoroutine(_currentCoroutine);
+                break;
+        }
+        
+        switch (_mesasaurProgress)
+        {
+            case -1:
+                _button2.SetActive(false);
+                _tutorialScreen.SetActive(false);
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                Time.timeScale = 1;
+                PlayerCamera.Instance.Disabled = false;
+                _normalGUI.SetActive(true);
+                VillageUIManager.instance.InventoryHint.SetActive(true);
+                StopCoroutine(_currentCoroutine);
+                break;
+            case -4:
+                _button2.SetActive(false);
+                _button1.SetActive(false);
+                _tutorialScreen.SetActive(false);
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                Time.timeScale = 1;
+                PlayerCamera.Instance.Disabled = false;
+                _normalGUI.SetActive(true);
+                VillageUIManager.instance.InventoryHint.SetActive(true);
+                StopCoroutine(_currentCoroutine);
+                break;
+            case 0:
+                StopCoroutine(_currentCoroutine);
+                _currentCoroutine = StartCoroutine(ShowText("Oh, well if you do have one I can use it to upgrade your sub to defeat the <#FF0000>MECHA-ORCA</color>!"));
+                _button2Text.text = "Exit";
+                _mesasaurProgress = -1;
+                _button1.SetActive(false);
+                break;
+            case 1:
+                StopCoroutine(_currentCoroutine);
+                _currentCoroutine = StartCoroutine(ShowText("You should be able to defeat the <#FF0000>MECHA-ORCA</color> now! If you want any tips just ask!"));
+                _button2Text.text = "Exit";
+                _mesasaurProgress = -1;
+                _button1.SetActive(false);
+                break;
+            case -3:
+                StopCoroutine(_currentCoroutine);
+                _mesasaurProgress = -2;
+                _hintProgress = 0;
+                _button2Text.text = "Next";
+                _tutorialScreen.SetActive(true);
+                _button2.SetActive(true);
+                _button1.SetActive(false);
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                PlayerCamera.Instance.Disabled = true;
+                VillageUIManager.instance.InventoryHint.SetActive(false);
+                _currentCoroutine = StartCoroutine(ShowText("Oh you're needing help with the <#FF0000>Mezasaurs</color> in the Barnacle Gardens? Ya, I can help with that"));
                 break;
         }
 
-        _tutorialProgress++;
+        switch (_hintProgress)
+        {
+            case -1:
+                _button2.SetActive(false);
+                _tutorialScreen.SetActive(false);
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                Time.timeScale = 1;
+                PlayerCamera.Instance.Disabled = false;
+                _normalGUI.SetActive(true);
+                VillageUIManager.instance.InventoryHint.SetActive(true);
+                StopCoroutine(_currentCoroutine);
+                break;
+            case 0:
+                StopCoroutine(_currentCoroutine);
+                _currentCoroutine = StartCoroutine(ShowText("You are going to need to find them and then fight through the fear. You need to chase them till they tire and then harpoon em'"));
+                _button2Text.text = "Next";
+                _hintProgress = 1;
+                break;
+            case 1:
+                StopCoroutine(_currentCoroutine);
+                _currentCoroutine = StartCoroutine(ShowText("Be careful though, if another <#FF0000>Mezasaur</color> is in the area they might team up on you!"));
+                _button2Text.text = "Exit";
+                _hintProgress = -1;
+                break;
+        }
+        
+
+        if (_tutorialProgress >= 0)
+        {
+            _tutorialProgress++;
+        }
     }
     
     public void PressButton3()
