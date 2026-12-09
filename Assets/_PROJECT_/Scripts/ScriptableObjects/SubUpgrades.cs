@@ -15,8 +15,11 @@ public class SubUpgrades : ScriptableObject
     [SerializeField] private OxygenTier[] _oxygenTiers =
     {
         new OxygenTier { CapacitySeconds = 120, Cost = 5 },
-        new OxygenTier { CapacitySeconds = 150, Cost = 12 },
-        new OxygenTier { CapacitySeconds = 180, Cost = 25 }
+        new OxygenTier { CapacitySeconds = 180, Cost = 12 },
+        new OxygenTier { CapacitySeconds = 300, Cost = 25 },
+        new OxygenTier { CapacitySeconds = 440, Cost = 35 },
+        new OxygenTier { CapacitySeconds = 600, Cost = 50 },
+        new OxygenTier { CapacitySeconds = 800, Cost = 75 }
     };
 
     // Properties
