@@ -42,8 +42,8 @@ public class Radar : MonoBehaviour
     {
         while (true)
         {
-            Scan();
             yield return new WaitForSeconds(_pingInterval);
+            Scan();
         }
     }
 

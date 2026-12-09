@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class RadarPing : MonoBehaviour
 {
@@ -42,16 +43,16 @@ public class RadarPing : MonoBehaviour
         float elapsedTime = 0f;
         float duration = PingLifetime;
 
-        CanvasGroup canvasGroup = GetComponent<CanvasGroup>();
-        if (canvasGroup == null)
-        {
-            canvasGroup = gameObject.AddComponent<CanvasGroup>();
-        }
-
+        Image image = GetComponent<Image>();
+        
         while (elapsedTime < duration)
         {
             float t = elapsedTime / duration;
-            canvasGroup.alpha = Mathf.Lerp(1f, 0f, t);
+            
+            Color color = image.color;
+            color.a = Mathf.Lerp(1f, 0f, t);
+            image.color = color;
+            
             elapsedTime += Time.deltaTime;
             yield return null;
         }
