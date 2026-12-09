@@ -11,6 +11,8 @@ public class Radar : MonoBehaviour
     [SerializeField] private float _capsuleRadius;
     [SerializeField] private GameObject _pingPrefab;
     [SerializeField] private float _pingInterval;
+    [SerializeField] private RectTransform _homeIconTransform;
+    [SerializeField] private Transform _homeLocation;
 
     private RectTransform _rectTransform;
 
@@ -33,6 +35,12 @@ public class Radar : MonoBehaviour
     {
         // subtract 90 because of the way the sub prefab is rotated
         _pointerTransform.rotation = Quaternion.Euler(0, 0, -_subTransform.eulerAngles.y - 90);
+
+        Vector3 subPosition = _subTransform.position;
+        Vector3 homePosition = _homeLocation.position;
+        float x = (homePosition.x - subPosition.x) / (_capsuleRadius * 2) * _rectTransform.rect.width;
+        float y = (homePosition.z - subPosition.z) / (_capsuleRadius * 2) * _rectTransform.rect.height;
+        _homeIconTransform.anchoredPosition = Vector2.ClampMagnitude(new Vector2(x, y), _rectTransform.rect.width / 2);
     }
 
     // Public Methods
@@ -51,7 +59,8 @@ public class Radar : MonoBehaviour
     {
         foreach (Transform child in transform)
         {
-            if (child.gameObject != _pointerTransform.gameObject)
+            if (child.gameObject != _pointerTransform.gameObject
+                && child.gameObject != _homeIconTransform.gameObject)
             {
                 Destroy(child.gameObject);
             }
