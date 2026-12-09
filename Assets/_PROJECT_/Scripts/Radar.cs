@@ -1,5 +1,5 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class Radar : MonoBehaviour
 {
@@ -10,8 +10,8 @@ public class Radar : MonoBehaviour
     [SerializeField] private float _capsuleMinY;
     [SerializeField] private float _capsuleRadius;
     [SerializeField] private GameObject _pingPrefab;
+    [SerializeField] private float _pingInterval;
 
-    private InputAction _radarAction;
     private RectTransform _rectTransform;
 
     // Properties
@@ -21,25 +21,32 @@ public class Radar : MonoBehaviour
     // Monobehaviour Methods (Awake, Start, Update, ...)
     private void Awake()
     {
-        _radarAction = InputSystem.actions.FindAction("Radar");
         _rectTransform = GetComponent<RectTransform>();
+    }
+
+    private void Start()
+    {
+        StartCoroutine(DoScans());
     }
 
     private void Update()
     {
         // subtract 90 because of the way the sub prefab is rotated
         _pointerTransform.rotation = Quaternion.Euler(0, 0, -_subTransform.eulerAngles.y - 90);
-
-        if (_radarAction.WasPressedThisFrame() && Time.timeScale > 0f &&
-            SubmarineMovement.Instance?.IsAimingHarpoon != true)
-        {
-            Scan();
-        }
     }
 
     // Public Methods
 
     // Private Methods
+    private IEnumerator DoScans()
+    {
+        while (true)
+        {
+            Scan();
+            yield return new WaitForSeconds(_pingInterval);
+        }
+    }
+
     private void Scan()
     {
         foreach (Transform child in transform)
@@ -65,6 +72,7 @@ public class Radar : MonoBehaviour
 
                 GameObject ping = Instantiate(_pingPrefab, transform);
                 ping.GetComponent<RectTransform>().anchoredPosition = new Vector2(x, y);
+                ping.GetComponent<RadarPing>().PingLifetime = _pingInterval;
             }
         }
     }
