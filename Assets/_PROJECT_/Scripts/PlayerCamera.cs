@@ -13,27 +13,40 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] private float _maximumPitch = 80f;
 
     private float _pitch;
+    public static PlayerCamera Instance;
+    public bool Disabled;
+    public Animator Animator;
 
-    private void Start()
+    private void Awake()
     {
+        if (Instance == null)
+        {
+            Instance = this;
+        }else {
+            Destroy(gameObject);
+        }
         _pitch = NormalizeAngle(transform.localEulerAngles.x);
 
+        Animator = GetComponentInParent<Animator>();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
     private void Update()
     {
-        //float mouseX = Input.GetAxis("Mouse X") * _mouseSensitivity * Time.deltaTime;
-        //float mouseY = Input.GetAxis("Mouse Y") * _mouseSensitivity * Time.deltaTime;
-        Vector2 mouseDelta = _look.action.ReadValue<Vector2>() * _mouseSensitivity * Time.deltaTime;
+        if (!Disabled)
+        {
+            //float mouseX = Input.GetAxis("Mouse X") * _mouseSensitivity * Time.deltaTime;
+            //float mouseY = Input.GetAxis("Mouse Y") * _mouseSensitivity * Time.deltaTime;
+            Vector2 mouseDelta = _look.action.ReadValue<Vector2>() * _mouseSensitivity * Time.deltaTime;
 
-        // Rotate the player left and right.
-        _playerBody.Rotate(Vector3.up * mouseDelta.x);
+            // Rotate the player left and right.
+            _playerBody.Rotate(Vector3.up * mouseDelta.x);
 
-        // Rotate the camera up and down.
-        _pitch = Mathf.Clamp(_pitch - mouseDelta.y, _minimumPitch, _maximumPitch);
-        transform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            // Rotate the camera up and down.
+            _pitch = Mathf.Clamp(_pitch - mouseDelta.y, _minimumPitch, _maximumPitch);
+            transform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+        }
     }
 
     private static float NormalizeAngle(float angle)

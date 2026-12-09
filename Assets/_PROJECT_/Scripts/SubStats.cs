@@ -7,9 +7,13 @@ public class SubStats : MonoBehaviour
 
     [SerializeField] private SubUpgrades _subUpgrades;
 
-    [SerializeField] private List<int> speedUpgradeCosts = new List<int> {4 , 10}; // made a list with the cost of upgrade lvl 1, 2 etc
-    [SerializeField] private List<int> stealthUpgradeCosts = new List<int> {4, 10};
-    [SerializeField] private List<int> harpoonUpgradeCosts = new List<int> {5, 12};
+    [SerializeField] private List<int> speedUpgradeCosts = new List<int> {6 , 40}; // made a list with the cost of upgrade lvl 1, 2 etc
+    [SerializeField] private List<int> stealthUpgradeCosts = new List<int> {15, 60};
+    [SerializeField] private List<int> harpoonUpgradeCosts = new List<int> {10, 50};
+    [SerializeField] private AudioClip _successClip;
+    [SerializeField] private AudioClip _failureClip;
+    
+    private AudioSource _source;
 
     // Properties
 
@@ -33,6 +37,10 @@ public class SubStats : MonoBehaviour
     // Events / Delegates
 
     // Monobehaviour Methods (Awake, Start, Update, ...)
+    private void Awake()
+    {
+        _source = GetComponent<AudioSource>();
+    }
 
     // Public Methods
 
@@ -46,10 +54,12 @@ public class SubStats : MonoBehaviour
         InventoryManager inventory = InventoryManager.instance;
         if (inventory == null || !TryGetNextOxygenTier(out var tier) || inventory.playerCoins < tier.Cost)
         {
+            _source.PlayOneShot(_failureClip);
             return;
         }
 
         inventory.playerCoins -= tier.Cost;
+        _source.PlayOneShot(_successClip);
         _subUpgrades.Oxygen++;
         inventory.UpdateCoins(inventory.playerCoins);
         if (VillageUIManager.instance != null)
@@ -70,12 +80,14 @@ public class SubStats : MonoBehaviour
             InventoryManager.instance.UpdateCoins(InventoryManager.instance.playerCoins);
             _subUpgrades.Speed++;
             Debug.Log($"Speed is now Level {_subUpgrades.Speed}");
+            _source.PlayOneShot(_successClip);
 
             if(VillageUIManager.instance != null){
                 VillageUIManager.instance.UpdateUpgradeCosts();
             }
         }else{
             Debug.Log($"Not enough coins");
+            _source.PlayOneShot(_failureClip);
         }
     }
 
@@ -91,12 +103,14 @@ public class SubStats : MonoBehaviour
             InventoryManager.instance.UpdateCoins(InventoryManager.instance.playerCoins);
             _subUpgrades.Stealth++;
             Debug.Log($"Stealth is now Level {_subUpgrades.Stealth}");
+            _source.PlayOneShot(_successClip);
 
             if(VillageUIManager.instance != null){
                 VillageUIManager.instance.UpdateUpgradeCosts();
             }
         }else{
             Debug.Log($"Not enough coins");
+            _source.PlayOneShot(_failureClip);
         }
     }
 
@@ -112,12 +126,14 @@ public class SubStats : MonoBehaviour
             InventoryManager.instance.UpdateCoins(InventoryManager.instance.playerCoins);
             _subUpgrades.Harpoon++;
             Debug.Log($"Harpoon is now Level {_subUpgrades.Harpoon}");
+            _source.PlayOneShot(_successClip);
 
             if(VillageUIManager.instance != null){
                 VillageUIManager.instance.UpdateUpgradeCosts();
             }
         }else{
             Debug.Log($"Not enough coins");
+            _source.PlayOneShot(_failureClip);
         }
     }
 

@@ -24,6 +24,7 @@ public class VillageUIManager : MonoBehaviour
     private SubStats subStats; 
     private TextMeshProUGUI fishBagText;
     private GameObject fishBagPanel;
+    public GameObject InventoryHint;
 
     // Properties
 
@@ -34,6 +35,7 @@ public class VillageUIManager : MonoBehaviour
     private void Awake()
     {
         instance = this;
+        InventoryHint = coinsText.transform.parent.GetChild(12).gameObject;
     }
 
     private void OnEnable()
@@ -126,7 +128,7 @@ public class VillageUIManager : MonoBehaviour
         }
 
         bool canUpgrade = subStats.TryGetNextOxygenTier(out var nextTier);
-        _oxygenLevelText.text = $"Oxygen lvl {subStats.OxygenLevel + 1}:";
+        _oxygenLevelText.text = $"Oxygen lvl: {subStats.OxygenLevel + 1}";
         _oxygenCostsText.text = canUpgrade ? $"Cost : {nextTier.Cost}" : "MAX";
         _oxygenButton.interactable = canUpgrade;
     }

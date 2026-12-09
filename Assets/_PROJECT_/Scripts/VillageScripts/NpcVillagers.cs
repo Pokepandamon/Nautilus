@@ -61,6 +61,7 @@ public class NpcVillagers : InteractableBase
     }
 
     private void OpenShop(){
+        VillageUIManager.instance.InventoryHint.SetActive(false);
         _isShopOpen = true; 
 
         //currentShopOpen = this;
@@ -79,7 +80,7 @@ public class NpcVillagers : InteractableBase
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        Time.timeScale = 0f;
+        PlayerCamera.Instance.Disabled = true;
     }
 
     public void SellWantedFish(){
@@ -115,6 +116,7 @@ public class NpcVillagers : InteractableBase
 
     public void CloseShop(){
         if(!_isShopOpen) return;
+        VillageUIManager.instance.InventoryHint.SetActive(true);
 
         _isShopOpen = false;
 
@@ -126,7 +128,7 @@ public class NpcVillagers : InteractableBase
 
         PlayAudio(exitClip);
 
-        Time.timeScale = 1;
+        PlayerCamera.Instance.Disabled = false;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
