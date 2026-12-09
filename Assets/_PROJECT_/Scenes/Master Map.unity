@@ -1865,7 +1865,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '[Esc] Pause'
+  m_text: '[Esc] Menu'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 859bf1045771b451da99b4c383761d61, type: 2}
   m_sharedMaterial: {fileID: 2742857462188080599, guid: 859bf1045771b451da99b4c383761d61, type: 2}

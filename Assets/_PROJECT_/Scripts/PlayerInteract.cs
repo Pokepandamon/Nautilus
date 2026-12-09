@@ -11,6 +11,7 @@ public class PlayerInteract : MonoBehaviour
   [SerializeField] private GameObject _subInteractPrompt;
   [SerializeField] private float interact_dist = 3f;
   [SerializeField] private string _subSceneName;
+  [SerializeField] private LayerMask _mask;
 
 
    private InputAction _interactAction;
@@ -91,7 +92,7 @@ public class PlayerInteract : MonoBehaviour
        InteractableBase hitInteractable = null;
 
 
-       if(Physics.Raycast(ray, out hit, interact_dist)){ // will cast a ray in front of player
+       if(Physics.Raycast(ray, out hit, interact_dist, _mask)){ // will cast a ray in front of player
            if(hit.collider.TryGetComponent<InteractableBase>(out hitInteractable)){
                foundInteractable = true;
            }

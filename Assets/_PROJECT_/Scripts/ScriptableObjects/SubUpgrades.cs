@@ -19,7 +19,9 @@ public class SubUpgrades : ScriptableObject
         new OxygenTier { CapacitySeconds = 300, Cost = 25 },
         new OxygenTier { CapacitySeconds = 440, Cost = 35 },
         new OxygenTier { CapacitySeconds = 600, Cost = 50 },
-        new OxygenTier { CapacitySeconds = 800, Cost = 75 }
+        new OxygenTier { CapacitySeconds = 800, Cost = 75 },
+        new OxygenTier { CapacitySeconds = 1000, Cost = 100},
+        new OxygenTier { CapacitySeconds = 1500, Cost = 200 }
     };
 
     // Properties

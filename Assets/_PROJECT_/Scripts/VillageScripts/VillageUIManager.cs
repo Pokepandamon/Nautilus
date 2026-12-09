@@ -128,7 +128,7 @@ public class VillageUIManager : MonoBehaviour
         }
 
         bool canUpgrade = subStats.TryGetNextOxygenTier(out var nextTier);
-        _oxygenLevelText.text = $"Oxygen lvl: {subStats.OxygenLevel + 1}";
+        _oxygenLevelText.text = $"Oxygen lvl {subStats.OxygenLevel + 1}:";
         _oxygenCostsText.text = canUpgrade ? $"Cost : {nextTier.Cost}" : "MAX";
         _oxygenButton.interactable = canUpgrade;
     }
