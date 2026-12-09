@@ -16,8 +16,11 @@ public class S1BNPC : InteractableBase
     [SerializeField] private GameObject _normalGUI;
 
     [SerializeField] private FishData _S1BData;
+
+    [SerializeField] private AudioClip[] _clips;
     //private Renderer _renderer;
-    
+
+    private AudioSource _source;
     private int _tutorialProgress;
     private int _mesasaurProgress;
     private int _hintProgress;
@@ -41,6 +44,7 @@ public class S1BNPC : InteractableBase
     private void Awake()
     {
         //_renderer = GetComponent<Renderer>();
+        _source = GetComponent<AudioSource>();
         _button1 = _tutorialScreen.transform.GetChild(2).gameObject;
         _button2 = _tutorialScreen.transform.GetChild(3).gameObject;
         _button3 = _tutorialScreen.transform.GetChild(4).gameObject;
@@ -68,6 +72,8 @@ public class S1BNPC : InteractableBase
             Cursor.visible = true;
             Time.timeScale = 1f;
             PlayerCamera.Instance.Disabled = true;
+            _source.Stop();
+            _source.PlayOneShot(_clips[0]);
             _currentCoroutine = StartCoroutine(ShowText("Hello! Welcome to San Fluid Obispo! It's so nice for you to have volunteered to catch the <#FF0000>MECHA-ORCA</color>"));
         }
         else
@@ -97,6 +103,8 @@ public class S1BNPC : InteractableBase
             Cursor.visible = true;
             PlayerCamera.Instance.Disabled = true;
             VillageUIManager.instance.InventoryHint.SetActive(false);
+            _source.Stop();
+            _source.PlayOneShot(_clips[1]);
             _currentCoroutine = StartCoroutine(ShowText("Once you are ready, <#FFD700>interact with your submarine</color> to dive into the valley and start your journey!"));
         }
         else
@@ -118,6 +126,8 @@ public class S1BNPC : InteractableBase
                     Cursor.visible = true;
                     PlayerCamera.Instance.Disabled = true;
                     VillageUIManager.instance.InventoryHint.SetActive(false);
+                    _source.Stop();
+                    _source.PlayOneShot(_clips[2]);
                     _currentCoroutine = StartCoroutine(ShowText("Woah, did you catch the dreaded <#FF0000>Mezasaur</color>?"));
                 }
                 else
@@ -133,6 +143,8 @@ public class S1BNPC : InteractableBase
                     Cursor.visible = true;
                     PlayerCamera.Instance.Disabled = true;
                     VillageUIManager.instance.InventoryHint.SetActive(false);
+                    _source.Stop();
+                    _source.PlayOneShot(_clips[3]);
                     _currentCoroutine = StartCoroutine(ShowText("Is that another <#FF0000>Mezasaur</color>? I'd buy it for " + _S1BData.baseSellPrice + " coins"));
                 }
             }
@@ -147,6 +159,8 @@ public class S1BNPC : InteractableBase
                 Cursor.visible = true;
                 PlayerCamera.Instance.Disabled = true;
                 VillageUIManager.instance.InventoryHint.SetActive(false);
+                _source.Stop();
+                _source.PlayOneShot(_clips[4]);
                 _currentCoroutine = StartCoroutine(ShowText("Oh you're needing help with the <#FF0000>Mezasaurs</color> in the Barnacle Gardens? Ya, I can help"));
             }
         }
@@ -168,10 +182,14 @@ public class S1BNPC : InteractableBase
                 Cursor.visible = true;
                 PlayerCamera.Instance.Disabled = true;
                 VillageUIManager.instance.InventoryHint.SetActive(false);
+                _source.Stop();
+                _source.PlayOneShot(_clips[4]);
                 _currentCoroutine = StartCoroutine(ShowText("Oh you're needing help with the <#FF0000>Mezasaurs</color> in the Barnacle Gardens? Ya, I can help with that"));
                 break;
             case -3:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[5]);
                 _currentCoroutine = StartCoroutine(ShowText("Pleasure doing business"));
                 InventoryManager.instance.SellSpecificFish(_S1BData, 0);
                 _button1Text.text = "Ask for Hints";
@@ -181,6 +199,8 @@ public class S1BNPC : InteractableBase
             case 0:
                 _state.S1BUpgradeGiven = true;
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[6]);
                 _currentCoroutine = StartCoroutine(ShowText("Awesome! I'll take that and upgrade your sub with its scales! It should be able to <#FFD700>reflect lasers</color> now!"));
                 _button2Text.text = "Next";
                 _mesasaurProgress = 1;
@@ -197,45 +217,63 @@ public class S1BNPC : InteractableBase
         {
             case 0:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[7]);
                 _currentCoroutine = StartCoroutine(ShowText("That dastardly beast has terrorized us for too long, Dr. Fisher tried to save us but..."));
                 break;
             case 1:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[8]);
                 _currentCoroutine = StartCoroutine(ShowText("Anways, my name is Megan and I am the leader of our village"));
                 PlayerCamera.Instance.Animator.Play("PanMegan1");
                 break;
             case 2:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[9]);
                 _currentCoroutine = StartCoroutine(ShowText("Up ahead are villagers looking to buy any fish you catch"));
                 PlayerCamera.Instance.Animator.Play("PanVillagers");
                 break;
             case 3:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[10]);
                 _currentCoroutine = StartCoroutine(ShowText("On the right you'll find Bertha, the village mechanic. She can upgrade your submarine"));
                 PlayerCamera.Instance.Animator.Play("PanBertha");
                 break;
             case 4:
                 StopCoroutine(_currentCoroutine);
-                _currentCoroutine = StartCoroutine(ShowText("To talk with someone or interact with someone <#FFD700>press E</color> while looking at them"));
+                _source.Stop();
+                _source.PlayOneShot(_clips[11]);
+                _currentCoroutine = StartCoroutine(ShowText("To talk with someone or interact with something <#FFD700>press E</color> while looking at them"));
                 PlayerCamera.Instance.Animator.Play("PanMegan2");
                 break;
             case 5:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[12]);
                 _currentCoroutine = StartCoroutine(ShowText("Be careful. I've heard that to even hope to catch the <#FF0000>MECHA-ORCA</color> you'll have to catch a fearsome beast in the Barnacle Gardens"));
                 // TODO: Camera Pan to Megan
                 break;
             case 6:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[13]);
                 _currentCoroutine = StartCoroutine(ShowText("If you end up catching that beast <#FFD700>talk to me</color> and I might be able to upgrade your sub to be able to beat the <#FF0000>MECHA-ORCA</color>"));
                 // TODO: Camera Pan to Megan
                 break;
             case 7:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[14]);
                 _currentCoroutine = StartCoroutine(ShowText("If you have any questions feel free to talk with me"));
                 // TODO: Camera Pan to Megan
                 break;
             case 8:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[15]);
                 _currentCoroutine = StartCoroutine(ShowText("Once you are ready, <#FFD700>interact with your submarine</color> to dive into the valley and start your journey!"));
                 _button2Text.text = "Exit";
                 PlayerCamera.Instance.Animator.Play("PanNormal");
@@ -292,6 +330,8 @@ public class S1BNPC : InteractableBase
                 break;
             case 0:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[16]);
                 _currentCoroutine = StartCoroutine(ShowText("Oh, well if you do have one I can use it to upgrade your sub to defeat the <#FF0000>MECHA-ORCA</color>!"));
                 _button2Text.text = "Exit";
                 _mesasaurProgress = -1;
@@ -299,6 +339,8 @@ public class S1BNPC : InteractableBase
                 break;
             case 1:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[17]);
                 _currentCoroutine = StartCoroutine(ShowText("You should be able to defeat the <#FF0000>MECHA-ORCA</color> now! If you want any tips just ask!"));
                 _button2Text.text = "Exit";
                 _mesasaurProgress = -1;
@@ -316,6 +358,8 @@ public class S1BNPC : InteractableBase
                 Cursor.visible = true;
                 PlayerCamera.Instance.Disabled = true;
                 VillageUIManager.instance.InventoryHint.SetActive(false);
+                _source.Stop();
+                _source.PlayOneShot(_clips[4]);
                 _currentCoroutine = StartCoroutine(ShowText("Oh you're needing help with the <#FF0000>Mezasaurs</color> in the Barnacle Gardens? Ya, I can help with that"));
                 break;
         }
@@ -335,12 +379,16 @@ public class S1BNPC : InteractableBase
                 break;
             case 0:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[18]);
                 _currentCoroutine = StartCoroutine(ShowText("You are going to need to find them and then fight through the fear. You need to chase them till they tire and then harpoon em'"));
                 _button2Text.text = "Next";
                 _hintProgress = 1;
                 break;
             case 1:
                 StopCoroutine(_currentCoroutine);
+                _source.Stop();
+                _source.PlayOneShot(_clips[19]);
                 _currentCoroutine = StartCoroutine(ShowText("Be careful though, if another <#FF0000>Mezasaur</color> is in the area they might team up on you!"));
                 _button2Text.text = "Exit";
                 _hintProgress = -1;
