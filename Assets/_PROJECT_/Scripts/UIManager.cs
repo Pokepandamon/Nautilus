@@ -202,6 +202,8 @@ public class UIManager : MonoBehaviour
                 break;
             }
         }
+        
+        _killObject = SubmarineMovement.Instance.gameObject.GetComponent<SubmarineHealth>();
 
         if (_fishBagText == null)
         {

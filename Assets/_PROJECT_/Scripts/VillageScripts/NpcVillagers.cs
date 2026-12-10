@@ -91,7 +91,6 @@ public class NpcVillagers : InteractableBase
         int totalEarnings = InventoryManager.instance.SellSpecificFish(fishWanted, bonusSellPrice);
 
         if(totalEarnings > 0){
-
             PlayAudio(thanksClip);
             if(_animator != null){
                 _animator.SetTrigger("Dance 1");
@@ -137,6 +136,7 @@ public class NpcVillagers : InteractableBase
 
      private void PlayAudio(AudioClip clip){
         if(clip != null && _audioSource != null){
+            _audioSource.Stop();
             _audioSource.PlayOneShot(clip);
         }
      }
