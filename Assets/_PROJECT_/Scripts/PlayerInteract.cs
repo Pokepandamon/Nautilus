@@ -43,28 +43,35 @@ public class PlayerInteract : MonoBehaviour
        if(_interactAction == null) return;
 
 
-       if(Time.timeScale == 0f){ // if shop is open then pressing E will close it
-           if(_interactAction.WasPressedThisFrame()){
-              
-               Debug.Log("E was pressed closing shop");
-
-
-               if(NpcVillagers.currentShopOpen != null){
-                   Debug.Log("Shop closing");
-                   NpcVillagers.currentShopOpen.CloseShop();
+       NpcVillagers fishShop = NpcVillagers.currentShopOpen;
+       UpgradeShop upgradeShop = UpgradeShop.Current;
+       if (Time.timeScale == 0f || fishShop != null || upgradeShop != null)
+       {
+           if (_interactAction.WasPressedThisFrame())
+           {
+               if (fishShop != null)
+               {
+                   fishShop.CloseShop();
+               }
+               else if (upgradeShop != null)
+               {
+                   upgradeShop.CloseShop();
                }
            }
 
-
-           if(_interactPrompt != null){
+           _isLookingAtInteractable = false;
+           _currentInteractable = null;
+           _isLookingAtSub = false;
+           if (_interactPrompt != null)
+           {
                _interactPrompt.SetActive(false);
            }
-           if(_subInteractPrompt != null){
+           if (_subInteractPrompt != null)
+           {
                _subInteractPrompt.SetActive(false);
            }
            return;
        }
-
 
        CheckForInteractable();
 
