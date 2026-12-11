@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NavVolume.Runtime.AgentType
   <Radius>k__BackingField: 6
   <CostMode>k__BackingField: 1
-  <HeuristicWeight>k__BackingField: 1.5
+  <HeuristicWeight>k__BackingField: 1.53
   <AvoidanceNeighborRange>k__BackingField: 5
   <AvoidanceMaxNeighbors>k__BackingField: 10
   <AvoidanceTimeHorizonAgents>k__BackingField: 2
