@@ -20,6 +20,7 @@ public class VillageUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _oxygenLevelText;
     [SerializeField] private TextMeshProUGUI _oxygenCostsText;
     [SerializeField] private Button _oxygenButton;
+    [SerializeField] private TextMeshProUGUI _menuCloseHint;
 
     private SubStats subStats; 
     private TextMeshProUGUI fishBagText;
@@ -140,7 +141,7 @@ public class VillageUIManager : MonoBehaviour
             return;
         }
 
-        Canvas canvas = FindAnyObjectByType<Canvas>();
+        Canvas canvas = coinsText.canvas;
         if (canvas == null)
         {
             Debug.LogWarning("Village fish bag display could not find a Canvas.");
@@ -155,7 +156,7 @@ public class VillageUIManager : MonoBehaviour
         panelRect.anchorMax = new Vector2(1f, 1f);
         panelRect.pivot = new Vector2(1f, 1f);
         panelRect.anchoredPosition = new Vector2(-24f, -145f);
-        panelRect.sizeDelta = new Vector2(300f, 180f);
+        panelRect.sizeDelta = new Vector2(300f, _menuCloseHint != null ? 258f : 180f);
 
         Image panelImage = fishBagPanel.GetComponent<Image>();
         panelImage.color = new Color(0.02f, 0.06f, 0.12f, 0.96f);
@@ -171,8 +172,18 @@ public class VillageUIManager : MonoBehaviour
         RectTransform textRect = fishBagText.rectTransform;
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(16f, 12f);
+        textRect.offsetMin = new Vector2(16f, _menuCloseHint != null ? 40f : 12f);
         textRect.offsetMax = new Vector2(-16f, -12f);
+
+        if (_menuCloseHint != null)
+        {
+            TextMeshProUGUI closeHint = Instantiate(_menuCloseHint, panelRect);
+            closeHint.name = _menuCloseHint.name;
+            closeHint.text = "Press I to close menu";
+            closeHint.fontSize = 20f;
+            closeHint.rectTransform.sizeDelta = new Vector2(268f, 28f);
+            closeHint.rectTransform.anchoredPosition = new Vector2(16f, 8f);
+        }
 
         fishBagPanel.SetActive(false);
     }
@@ -186,6 +197,10 @@ public class VillageUIManager : MonoBehaviour
 
         bool shouldShow = !fishBagPanel.activeSelf;
         fishBagPanel.SetActive(shouldShow);
+        if (InventoryHint != null && InventoryHint.TryGetComponent(out TMP_Text openHint))
+        {
+            openHint.enabled = !shouldShow;
+        }
 
         if (shouldShow)
         {
