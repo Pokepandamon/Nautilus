@@ -64,7 +64,7 @@ public class NpcVillagers : InteractableBase
         VillageUIManager.instance.InventoryHint.SetActive(false);
         _isShopOpen = true; 
 
-        //currentShopOpen = this;
+        currentShopOpen = this;
         
         if(villagerShopPanel != null){
             villagerShopPanel.SetActive(true);
