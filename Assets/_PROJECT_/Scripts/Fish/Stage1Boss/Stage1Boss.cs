@@ -426,6 +426,7 @@ public class Stage1Boss : MonoBehaviour
         }
     }
 
+    #if UNITY_EDITOR
     private void OnDrawGizmos()
     {
         if (Application.isPlaying && _fish._debugFlags.ShowS1BDebugSpheres)
@@ -469,6 +470,7 @@ public class Stage1Boss : MonoBehaviour
             }
         }
     }
+    #endif
 
     private Color ChangeAlpha(Color color, float alpha)
     {
