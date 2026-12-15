@@ -13,8 +13,14 @@ public class Radar : MonoBehaviour
     [SerializeField] private float _pingInterval;
     [SerializeField] private RectTransform _homeIconTransform;
     [SerializeField] private Transform _homeLocation;
+    [SerializeField] private float _reverbMaxY;
+    [SerializeField] private float _reverbMinY;
+    [SerializeField] private float _reverbMaxLevel = 1000;
+    [SerializeField] private float _reverbMinLevel = -500;
 
     private RectTransform _rectTransform;
+    private AudioSource _audioSource;
+    private AudioReverbFilter _audioReverbFilter;
 
     // Properties
 
@@ -24,6 +30,8 @@ public class Radar : MonoBehaviour
     private void Awake()
     {
         _rectTransform = GetComponent<RectTransform>();
+        _audioSource = GetComponent<AudioSource>();
+        _audioReverbFilter = GetComponent<AudioReverbFilter>();
     }
 
     private void Start()
@@ -41,6 +49,12 @@ public class Radar : MonoBehaviour
         float x = (homePosition.x - subPosition.x) / (_capsuleRadius * 2) * _rectTransform.rect.width;
         float y = (homePosition.z - subPosition.z) / (_capsuleRadius * 2) * _rectTransform.rect.height;
         _homeIconTransform.anchoredPosition = Vector2.ClampMagnitude(new Vector2(x, y), _rectTransform.rect.width / 2);
+
+        // increase reverb as sub gets closer to min y
+        float distanceToMinY = Mathf.Clamp(_subTransform.position.y - _reverbMinY, 0f, _reverbMaxY - _reverbMinY);
+        float reverbLevel = Mathf.Lerp(_reverbMinLevel, _reverbMaxLevel,
+            1f - (distanceToMinY / (_reverbMaxY - _reverbMinY)));
+        _audioReverbFilter.reverbLevel = reverbLevel;
     }
 
     // Public Methods
@@ -57,6 +71,7 @@ public class Radar : MonoBehaviour
 
     private void Scan()
     {
+        _audioSource.Play();
         foreach (Transform child in transform)
         {
             if (child.gameObject != _pointerTransform.gameObject
