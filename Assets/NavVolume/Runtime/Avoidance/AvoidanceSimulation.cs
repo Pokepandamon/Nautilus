@@ -218,7 +218,6 @@ namespace NavVolume.Runtime.Avoidance
 
         /// <summary>
         /// Registers a space's baked occupancy for voxel constraints and returns its index.
-        /// Spaces are never unregistered; a destroyed space keeps its slot with an empty grid so agent space indices stay valid.
         /// </summary>
         public int RegisterSpace(NavVolumeSpace space)
         {
@@ -236,23 +235,24 @@ namespace NavVolume.Runtime.Avoidance
             return _spaces.Count - 1;
         }
 
+        public void UnregisterSpace(NavVolumeSpace space)
+        {
+            var index = _spaces.IndexOf(space);
+            if (index < 0)
+            {
+                return;
+            }
+
+            space.Rebuilt -= HandleSpaceRebuilt;
+            // Keep the slot index valid for agents that still hold it.
+            _spaces[index] = null;
+            _isVoxelDataDirty = true;
+        }
+
         void HandleSpaceRebuilt() => _isVoxelDataDirty = true;
 
         void RefreshVoxelDataIfNeeded()
         {
-            if (!_isVoxelDataDirty)
-            {
-                // A destroyed space must drop its grid so agents stop avoiding stale geometry.
-                for (var i = 0; i < _spaces.Count; i++)
-                {
-                    if (_spaces[i] == null && _voxelGrids[i].NodeCount > 0)
-                    {
-                        _isVoxelDataDirty = true;
-                        break;
-                    }
-                }
-            }
-
             if (!_isVoxelDataDirty)
             {
                 return;

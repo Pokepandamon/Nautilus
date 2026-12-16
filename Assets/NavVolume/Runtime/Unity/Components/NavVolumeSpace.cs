@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NavVolume.Runtime;
+using NavVolume.Runtime.Avoidance;
 using NavVolume.Runtime.Builder;
 using NavVolume.Runtime.Core;
 using NavVolume.Runtime.Pathfinding;
@@ -118,6 +119,12 @@ namespace NavVolume
         void OnDestroy()
         {
             s_Instances.Remove(this);
+
+            var simulation = AvoidanceSimulation.Instance;
+            if (simulation != null)
+            {
+                simulation.UnregisterSpace(this);
+            }
         }
 
         /// <summary>

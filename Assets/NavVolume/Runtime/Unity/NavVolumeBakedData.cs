@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
 using NavVolume.Runtime.Builder;
 using NavVolume.Runtime.Core;
 using UnityEngine;
@@ -33,6 +34,14 @@ namespace NavVolume
         /// Bytes per serialized node: morton + first child + parent + 6 neighbors, all <see cref="uint"/>.
         /// </summary>
         const int _BYTES_PER_NODE = 9 * sizeof(uint);
+
+        // Keep the map and cave bakes available when moving between scenes.
+        const int _RECENT_BAKE_LIMIT = 2;
+        static readonly List<NavVolumeBakedData> s_RecentRuntimeBakes = new(_RECENT_BAKE_LIMIT);
+        NavContext _runtimeContext;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetRuntimeCache() => s_RecentRuntimeBakes.Clear();
 
         public bool IsEmpty => _blob == null || _blob.Length == 0;
 
@@ -101,6 +110,7 @@ namespace NavVolume
 
             writer.Flush();
             _blob = stream.ToArray();
+            _runtimeContext = default;
         }
 
         /// <summary>
@@ -108,6 +118,21 @@ namespace NavVolume
         /// </summary>
         internal NavContext RetrieveBakedData()
         {
+            if (Application.isPlaying)
+            {
+                s_RecentRuntimeBakes.Remove(this);
+                s_RecentRuntimeBakes.Add(this);
+                if (s_RecentRuntimeBakes.Count > _RECENT_BAKE_LIMIT)
+                {
+                    s_RecentRuntimeBakes.RemoveAt(0);
+                }
+
+                if (_runtimeContext.Svo != null)
+                {
+                    return _runtimeContext;
+                }
+            }
+
             using var stream = new MemoryStream(_blob);
             using var reader = new BinaryReader(stream);
 
@@ -143,7 +168,13 @@ namespace NavVolume
                 layers[l] = nodes;
             }
 
-            return new(new(leaves, layers), _buildSettings);
+            var context = new NavContext(new(leaves, layers), _buildSettings);
+            if (Application.isPlaying)
+            {
+                _runtimeContext = context;
+            }
+
+            return context;
         }
     }
 }
