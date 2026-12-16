@@ -16,6 +16,7 @@ public class S1BNPC : InteractableBase
     [SerializeField] private GameObject _normalGUI;
 
     [SerializeField] private FishData _S1BData;
+    [SerializeField] private SubUpgrades _subUpgrades;
 
     [SerializeField] private AudioClip[] _clips;
     //private Renderer _renderer;
@@ -92,6 +93,7 @@ public class S1BNPC : InteractableBase
     
     // Public Methods
     public override void Interact(){
+        Debug.Log("Megan interacted");
         if (_tutorialProgress > 0)
         {
             _mesasaurProgress = -2;
@@ -109,8 +111,9 @@ public class S1BNPC : InteractableBase
         }
         else
         {
-            //Debug.Log(InventoryManager.instance.fishBag.FindIndex(e => e.fishData.Equals(_S1BData)));
-            if (InventoryManager.instance.fishBag.FindIndex(e => e.fishData.Equals(_S1BData)) != -1)
+
+        Debug.Log($"Inventory: {InventoryManager.instance != null}, S1B data: {_S1BData != null}, State: {_state != null}");
+        if (InventoryManager.instance != null && InventoryManager.instance.fishBag.Exists(e => e.fishData == _S1BData))
             {
                 //Debug.Log(_state.S1BUpgradeGiven);
                 if (!_state.S1BUpgradeGiven)
@@ -205,7 +208,7 @@ public class S1BNPC : InteractableBase
                 _button2Text.text = "Next";
                 _mesasaurProgress = 1;
                 InventoryManager.instance.fishBag.RemoveAt(InventoryManager.instance.fishBag.FindIndex(e => e.fishData.Equals(_S1BData)));
-                // TODO: Give reflection upgrade
+                _subUpgrades.Reflector = 1;
                 _button1.SetActive(false);
                 break;
         }

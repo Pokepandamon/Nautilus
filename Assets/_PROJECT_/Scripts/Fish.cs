@@ -186,6 +186,8 @@ public class Fish : MonoBehaviour
     // Public Methods
     public bool Collect()
     {
+        if (!IsCatchable) return false;
+
         if (_fishData != null)
         {
             if (InventoryManager.instance == null)
@@ -233,23 +235,23 @@ public class Fish : MonoBehaviour
 
     public void Hook()
     {
-        if (IsHooked) return;
+        if (IsHooked || !IsCatchable) return;
         IsHooked = true;
 
         _hasDestination = false;
-        _lastDestination = Vector3.positiveInfinity; // so the first order after release isn't ignored
+        _lastDestination = Vector3.positiveInfinity; 
 
-        _agent.enabled = false; // stop navigation
+        _agent.enabled = false; 
 
         if (_rb != null)
         {
-            _rb.linearVelocity = Vector3.zero; // zero BEFORE going kinematic
+            _rb.linearVelocity = Vector3.zero; 
             _rb.angularVelocity = Vector3.zero;
             _wasKinematic = _rb.isKinematic;
             _rb.isKinematic = true;
         }
 
-        Hooked?.Invoke(); // lets other scripts (AI, animation) freeze themselves
+        Hooked?.Invoke(); 
     }
 
     public void Release()
@@ -259,7 +261,7 @@ public class Fish : MonoBehaviour
 
         if (_rb != null) _rb.isKinematic = _wasKinematic;
 
-        IsSubmarineDetected = false; // re-detect cleanly after release
+        IsSubmarineDetected = false; 
         _agent.enabled = true;
     }
 

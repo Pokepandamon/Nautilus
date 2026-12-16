@@ -16388,6 +16388,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 2129575146}
     m_Modifications:
     - target: {fileID: 3678207291840210861, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
+      propertyPath: m_fontSize
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 3678207291840210861, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
       propertyPath: m_fontColor.b
       value: 0.25490198
       objectReference: {fileID: 0}
@@ -16399,8 +16403,8 @@ PrefabInstance:
       propertyPath: m_fontColor.r
       value: 0.19607843
       objectReference: {fileID: 0}
-    - target: {fileID: 5795715451853778163, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
-      propertyPath: m_AnchoredPosition.x
+    - target: {fileID: 3678207291840210861, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
+      propertyPath: m_fontSizeBase
       value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5795715451853778163, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
@@ -16411,12 +16415,8 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 28
       objectReference: {fileID: 0}
-    - target: {fileID: 3678207291840210861, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
-      propertyPath: m_fontSize
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 3678207291840210861, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
-      propertyPath: m_fontSizeBase
+    - target: {fileID: 5795715451853778163, guid: 73bcbefc6f0e240c2a76dfec381e153d, type: 3}
+      propertyPath: m_AnchoredPosition.x
       value: 20
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -19633,6 +19633,7 @@ MonoBehaviour:
   textSpeed: 0.035
   _normalGUI: {fileID: 2077430549}
   _S1BData: {fileID: 11400000, guid: 48f5909d62dd66741993ea4f3c202f28, type: 2}
+  _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
   _clips:
   - {fileID: 8300000, guid: 7742be890fa690a489531ea5e21e572c, type: 3}
   - {fileID: 8300000, guid: b1d2b334c4a3f3142ac4c13723a10c06, type: 3}
@@ -19663,7 +19664,7 @@ Transform:
   m_GameObject: {fileID: 1018390267}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.9607199, z: 0, w: -0.27752003}
-  m_LocalPosition: {x: 6.487, y: 4.1241646, z: 3.125}
+  m_LocalPosition: {x: 9.19, y: 4.1241646, z: 7.48}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -20814,7 +20815,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 23662b4b8fb644871b080d24ec290ec0, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VillageUIManager
   coinsText: {fileID: 843937088}
   _speedCostsText: {fileID: 869284911}

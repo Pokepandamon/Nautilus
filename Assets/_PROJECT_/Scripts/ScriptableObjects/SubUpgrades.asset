@@ -16,6 +16,8 @@ MonoBehaviour:
   Stealth: 0
   Harpoon: 0
   Oxygen: 0
+  Reflector: 1
+  ReflectorCost: 50
   _baseOxygenSeconds: 90
   _oxygenTiers:
   - CapacitySeconds: 120

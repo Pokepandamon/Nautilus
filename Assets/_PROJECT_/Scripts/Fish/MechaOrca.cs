@@ -1,13 +1,6 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using NavVolume;
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.AI;
-using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(Fish))]
 [RequireComponent(typeof(NavVolumeAgent))]
@@ -18,23 +11,34 @@ public class MechaOrca : MonoBehaviour
     [SerializeField] private float _distanceCorrectionGain = 1f;
     [SerializeField, Min(0f)] private float _approachBuffer = 0.5f;
 
-    [SerializeField] private Transform _laserOrigin;           
-    [SerializeField] private LineRenderer _laserLine;          
-    [SerializeField] private float _laserCooldown = 5f;        
+    [SerializeField] private Transform _laserOrigin;
+    [SerializeField] private LineRenderer _laserLine;
+    [SerializeField] private float _laserCooldown = 5f;
     [SerializeField] private float _laserRange = 60f;
-    [SerializeField] private float _laserAimTime = 1.2f;       
+    [SerializeField] private float _laserAimTime = 1.2f;
     [SerializeField] private float _laserFireDuration = 2f;
-    [SerializeField] private float _laserTrackSpeed = 30f;     
+    [SerializeField] private float _laserTrackSpeed = 30f;
     [SerializeField] private float _laserWidth = 0.6f;
     [SerializeField] private float _laserAimWidth = 0.08f;
     [SerializeField] private float _laserHitRadius = 0.5f;
     [SerializeField] private int _laserDamage = 1;
-    [SerializeField] private float _laserTickInterval = 0.5f;  
+    [SerializeField] private float _laserTickInterval = 0.5f;
     [SerializeField] private LayerMask _laserBlockMask = ~0;
+
+    [SerializeField, Min(1)] private int _hitsToStun = 5;
+    [SerializeField, Range(0f, 180f)] private float _reflectAngle = 20f;
+    [SerializeField] private Transform _reflectTarget;
+    [SerializeField] private SubUpgrades _subUpgrades;
+    [SerializeField] private bool _testReflector; 
+    [SerializeField, Range(0f, 1f)] private float _reflectedDamagePerShot = 0.2f;
 
     [SerializeField] private AudioSource _audioSource;
     [SerializeField] private AudioClip _laserAimClip;
     [SerializeField] private AudioClip _laserFireClip;
+    [SerializeField] private AudioClip _reflectHitClip;
+    [SerializeField] private AudioClip _stunClip;
+
+    private float _storedReflectDamage;
 
     private const float MinimumDefensiveSpeed = 0.05f;
     private const float MinimumPathDistance = 2f;
@@ -54,14 +58,19 @@ public class MechaOrca : MonoBehaviour
     private Coroutine _laserRoutine;
     private Vector3 _laserDirection;
 
+    private int _reflectedHits;
+    private bool _isStunned;
+
     private void Awake()
     {
         _fish = GetComponent<Fish>();
         _fish.Mode = FishMode.Roaming;
+        _fish.IsCatchable = false;
         _agent = GetComponent<NavVolumeAgent>();
         _normalSpeed = _agent._speed;
 
         if (_laserOrigin == null) _laserOrigin = transform;
+        if (_reflectTarget == null) _reflectTarget = transform;
         if (_audioSource == null) _audioSource = GetComponent<AudioSource>();
 
         if (_laserLine != null)
@@ -90,10 +99,17 @@ public class MechaOrca : MonoBehaviour
     }
 
     private bool IsDefending =>
-        _fish.Mode == FishMode.Custom && _submarine != null && _agent.NavVolumeSpace != null && !_fish.IsHooked;
+        !_isStunned && _fish.Mode == FishMode.Custom && _submarine != null &&
+        _agent.NavVolumeSpace != null && !_fish.IsHooked;
 
     private void Update()
     {
+        if (_isStunned)
+        {
+            _agent._speed = 0f;
+            return;
+        }
+
         if (IsDefending)
             UpdateDefensiveMovement();
     }
@@ -114,37 +130,39 @@ public class MechaOrca : MonoBehaviour
 
     private void OnSubmarineDetected(GameObject submarine)
     {
-        Debug.Log("ORCA: submarine detected");
+        if (_isStunned) return;
+
         _fish.Mode = FishMode.Custom;
         _submarine = submarine.transform;
         _submarineBody = submarine.GetComponentInParent<Rigidbody>();
         _subHealth = submarine.GetComponentInParent<SubmarineHealth>();
         _nextFleeRepathTime = Time.time;
-        _lastShotTime = Time.time; 
+        _lastShotTime = Time.time;
     }
 
     private void OnSubmarineLost()
     {
         StopLaser();
-        _fish.Mode = FishMode.Roaming;
-        _agent._speed = _normalSpeed;
         _submarine = null;
         _submarineBody = null;
         _subHealth = null;
         _defensivePathDirection = 0;
         _waitingForDefensivePath = false;
+
+        if (_isStunned) return; // stay frozen
+
+        _fish.Mode = FishMode.Roaming;
+        _agent._speed = _normalSpeed;
     }
 
     private void OnFishHooked()
     {
         StopLaser();
-        _agent._speed = _normalSpeed;
+        _agent._speed = _isStunned ? 0f : _normalSpeed;
     }
-
 
     private IEnumerator LaserRoutine()
     {
-        Debug.Log("ORCA: laser routine started");
         if (_audioSource != null && _laserAimClip != null)
             _audioSource.PlayOneShot(_laserAimClip);
 
@@ -163,6 +181,7 @@ public class MechaOrca : MonoBehaviour
             _audioSource.PlayOneShot(_laserFireClip);
 
         float tickTimer = 0f;
+        bool countedThisShot = false; // max one orca hit per shot
         timer = 0f;
         while (timer < _laserFireDuration)
         {
@@ -173,14 +192,34 @@ public class MechaOrca : MonoBehaviour
             _laserDirection = Vector3.RotateTowards(_laserDirection, desired, maxRadians, 0f);
 
             float beamLength = CastLaser(out bool hitSub);
-            ShowLaser(_laserWidth, beamLength);
-
             tickTimer -= Time.deltaTime;
-            if (hitSub && tickTimer <= 0f)
+
+            if (hitSub && IsSubReflecting())
             {
-                tickTimer = _laserTickInterval;
-                if (_subHealth != null)
-                    _subHealth.TakeDamage(_laserDamage);
+                ShowReflectedLaser(beamLength);
+
+                if (!countedThisShot)
+                {
+                    countedThisShot = true;
+                    RegisterReflectedHit();
+
+                    if (_reflectedHits >= _hitsToStun)
+                    {
+                        yield return new WaitForSeconds(0.4f); 
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                ShowLaser(_laserWidth, beamLength);
+
+                if (hitSub && tickTimer <= 0f)
+                {
+                    tickTimer = _laserTickInterval;
+                    if (_subHealth != null)
+                        _subHealth.TakeDamage(_laserDamage);
+                }
             }
 
             timer += Time.deltaTime;
@@ -188,6 +227,56 @@ public class MechaOrca : MonoBehaviour
         }
 
         EndLaser();
+
+        if (_reflectedHits >= _hitsToStun)
+            Stun();
+    }
+
+
+    private bool IsSubReflecting()
+    {
+        bool hasUpgrade = _subUpgrades != null && _subUpgrades.Reflector > 0;
+        if (!hasUpgrade && !_testReflector) return false;
+
+        if (_reflectAngle >= 180f) return true;
+
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+
+        Vector3 facing = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+        Vector3 toOrca = Vector3.ProjectOnPlane(transform.position - cam.transform.position, Vector3.up);
+        return Vector3.Angle(facing, toOrca) <= _reflectAngle;
+    }
+
+    private void RegisterReflectedHit()
+    {
+        _reflectedHits++;
+        Debug.Log($"ORCA: reflected hit {_reflectedHits}/{_hitsToStun}");
+
+        if (_audioSource != null && _reflectHitClip != null)
+            _audioSource.PlayOneShot(_reflectHitClip);
+    }
+
+    private void Stun()
+    {
+        if (_isStunned) return;
+        _isStunned = true;
+
+        StopLaser();
+        _fish.Mode = FishMode.Custom; 
+        _agent._speed = 0f;
+        _fish.IsCatchable = true;
+
+        Rigidbody body = GetComponent<Rigidbody>();
+        if (body != null && !body.isKinematic)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
+        }
+
+        if (_audioSource != null && _stunClip != null)
+            _audioSource.PlayOneShot(_stunClip);
     }
 
     private float CastLaser(out bool hitSub)
@@ -202,7 +291,7 @@ public class MechaOrca : MonoBehaviour
 
         foreach (RaycastHit hit in hits)
         {
-            if (hit.collider.transform.IsChildOf(transform)) continue; 
+            if (hit.collider.transform.IsChildOf(transform)) continue;
 
             if (hit.collider.GetComponentInParent<SubmarineMovement>() != null)
                 hitSub = true;
@@ -219,8 +308,21 @@ public class MechaOrca : MonoBehaviour
 
         _laserLine.enabled = true;
         _laserLine.widthMultiplier = width;
+        _laserLine.positionCount = 2;
         _laserLine.SetPosition(0, _laserOrigin.position);
         _laserLine.SetPosition(1, _laserOrigin.position + _laserDirection * length);
+    }
+
+    private void ShowReflectedLaser(float length)
+    {
+        if (_laserLine == null) return;
+
+        _laserLine.enabled = true;
+        _laserLine.widthMultiplier = _laserWidth;
+        _laserLine.positionCount = 3;
+        _laserLine.SetPosition(0, _laserOrigin.position);
+        _laserLine.SetPosition(1, _laserOrigin.position + _laserDirection * length);
+        _laserLine.SetPosition(2, _reflectTarget.position);
     }
 
     private void EndLaser()
@@ -228,7 +330,7 @@ public class MechaOrca : MonoBehaviour
         if (_laserLine != null)
             _laserLine.enabled = false;
         _laserRoutine = null;
-        _lastShotTime = Time.time; 
+        _lastShotTime = Time.time;
     }
 
     private void StopLaser()
@@ -251,7 +353,7 @@ public class MechaOrca : MonoBehaviour
             : 0f;
 
         float distanceError = _defensiveDistance - distance;
-  
+
         float radialSpeed = distanceError > 0f
             ? Mathf.Abs(submarineRadialSpeed) + distanceError * _distanceCorrectionGain
             : submarineRadialSpeed;
@@ -313,6 +415,8 @@ public class MechaOrca : MonoBehaviour
             $"Sub detected (Fish.IsSubmarineDetected): {_fish.IsSubmarineDetected}\n" +
             $"Sub reference set: {_submarine != null}\n" +
             $"Is hooked: {_fish.IsHooked}\n" +
+            $"Reflected hits: {_reflectedHits}/{_hitsToStun}\n" +
+            $"Stunned: {_isStunned}\n" +
             $"Detection radius (current stealth): {_fish.GetDetectionRadius()}\n" +
             $"Distance to sub: {dist}\n" +
             $"IsDefending: {IsDefending}\n" +
@@ -327,5 +431,4 @@ public class MechaOrca : MonoBehaviour
         Gizmos.color = new Color(1f, 0.5f, 0f, 0.4f);
         Gizmos.DrawWireSphere(transform.position, _defensiveDistance);
     }
-
 }

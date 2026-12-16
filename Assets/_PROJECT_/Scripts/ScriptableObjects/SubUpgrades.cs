@@ -10,6 +10,8 @@ public class SubUpgrades : ScriptableObject
     public int Stealth;
     public int Harpoon;
     [Min(0)] public int Oxygen;
+    [Min(0)] public int Reflector;
+    [Min(0)] public int ReflectorCost = 40;
 
     [SerializeField, Min(1)] private int _baseOxygenSeconds = 90;
     [SerializeField] private OxygenTier[] _oxygenTiers =

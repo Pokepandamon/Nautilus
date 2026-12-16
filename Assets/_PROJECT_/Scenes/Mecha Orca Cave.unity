@@ -2935,7 +2935,7 @@ Transform:
   m_GameObject: {fileID: 232533749}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 529.4, y: 36.5, z: 542.7}
+  m_LocalPosition: {x: 529.4, y: 36.5, z: 591}
   m_LocalScale: {x: 15.3, y: 15.3, z: 15.3}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -2980,12 +2980,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MechaOrca
   _pathUpdateInterval: 2
-  _defensiveDistance: 5
+  _defensiveDistance: 30
   _distanceCorrectionGain: 1
   _approachBuffer: 0.5
   _laserOrigin: {fileID: 1769675609}
   _laserLine: {fileID: 1424174451}
-  _laserCooldown: 4
+  _laserCooldown: 7
   _laserRange: 30
   _laserAimTime: 2
   _laserFireDuration: 2
@@ -2998,9 +2998,17 @@ MonoBehaviour:
   _laserBlockMask:
     serializedVersion: 2
     m_Bits: 65
+  _hitsToStun: 4
+  _reflectAngle: 20
+  _reflectTarget: {fileID: 0}
+  _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
+  _testReflector: 1
+  _reflectedDamagePerShot: 0.026
   _audioSource: {fileID: 232533753}
   _laserAimClip: {fileID: 8300000, guid: 8bb2737bdc46f436f8d1e3ea32d48944, type: 3}
   _laserFireClip: {fileID: 8300000, guid: eeeed5f2248a24a3cb5762f6918761cc, type: 3}
+  _reflectHitClip: {fileID: 8300000, guid: 95734e726a9e54cd09e2a1457788ad2e, type: 3}
+  _stunClip: {fileID: 8300000, guid: 4069f46d22e5a40f5ba28385076d27c4, type: 3}
 --- !u!82 &232533753
 AudioSource:
   m_ObjectHideFlags: 0
@@ -3112,7 +3120,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   Mode: 1
   IsCatchable: 1
-  AutoCollectInNet: 0
+  AutoCollectInNet: 1
   _fishData: {fileID: 11400000, guid: 46d551d36d29c46508a1f83becc34643, type: 2}
   _detectionRadius:
   - 30
