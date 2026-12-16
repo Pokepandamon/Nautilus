@@ -20698,7 +20698,7 @@ MonoBehaviour:
   _pauseMenu: {fileID: 690832284}
   _oxygenBar: {fileID: 2129634102}
   _oxygenIcon: {fileID: 2129634120}
-  _fishBagText: {fileID: 0}
+  _fishBagText: {fileID: 1611084446}
   _fogClearBar: {fileID: 1875735778}
   _harpoonReticle: {fileID: 2129634200}
 --- !u!114 &1341721542
