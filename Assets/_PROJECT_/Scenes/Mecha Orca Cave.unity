@@ -11821,7 +11821,7 @@ MonoBehaviour:
   _pointerTransform: {fileID: 1290375030}
   _capsuleMaxY: 200
   _capsuleMinY: -200
-  _capsuleRadius: 50
+  _capsuleRadius: 100
   _pingPrefab: {fileID: 7537680735222412616, guid: 2cb2b622dd07f41ff9da62da45c6672a, type: 3}
   _pingInterval: 5
   _homeIconTransform: {fileID: 1822122439}
