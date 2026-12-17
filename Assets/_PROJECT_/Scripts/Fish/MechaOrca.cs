@@ -30,7 +30,6 @@ public class MechaOrca : MonoBehaviour
     [SerializeField] private Transform _reflectTarget;
     [SerializeField] private SubUpgrades _subUpgrades;
     [SerializeField] private bool _testReflector; 
-    [SerializeField, Range(0f, 1f)] private float _reflectedDamagePerShot = 0.2f;
 
     [SerializeField] private AudioSource _audioSource;
     [SerializeField] private AudioClip _laserAimClip;
@@ -38,7 +37,6 @@ public class MechaOrca : MonoBehaviour
     [SerializeField] private AudioClip _reflectHitClip;
     [SerializeField] private AudioClip _stunClip;
 
-    private float _storedReflectDamage;
 
     private const float MinimumDefensiveSpeed = 0.05f;
     private const float MinimumPathDistance = 2f;
@@ -214,7 +212,7 @@ public class MechaOrca : MonoBehaviour
             {
                 ShowLaser(_laserWidth, beamLength);
 
-                if (hitSub && tickTimer <= 0f)
+                if (hitSub && !HasReflector && tickTimer <= 0f)
                 {
                     tickTimer = _laserTickInterval;
                     if (_subHealth != null)
@@ -232,6 +230,7 @@ public class MechaOrca : MonoBehaviour
             Stun();
     }
 
+    private bool HasReflector => _testReflector || (_subUpgrades != null && _subUpgrades.Reflector > 0);
 
     private bool IsSubReflecting()
     {
