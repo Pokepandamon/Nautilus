@@ -2908,12 +2908,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MechaOrca
   _pathUpdateInterval: 2
-  _defensiveDistance: 30
+  _defensiveDistance: 40
   _distanceCorrectionGain: 1
   _approachBuffer: 0.5
   _laserOrigin: {fileID: 1769675609}
   _laserLine: {fileID: 1424174451}
-  _laserCooldown: 7
+  _laserCooldown: 4
   _laserRange: 30
   _laserAimTime: 2
   _laserFireDuration: 2
@@ -2926,12 +2926,11 @@ MonoBehaviour:
   _laserBlockMask:
     serializedVersion: 2
     m_Bits: 65
-  _hitsToStun: 4
+  _hitsToStun: 6
   _reflectAngle: 20
   _reflectTarget: {fileID: 0}
   _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
-  _testReflector: 1
-  _reflectedDamagePerShot: 0.026
+  _testReflector: 0
   _audioSource: {fileID: 232533753}
   _laserAimClip: {fileID: 8300000, guid: 8bb2737bdc46f436f8d1e3ea32d48944, type: 3}
   _laserFireClip: {fileID: 8300000, guid: eeeed5f2248a24a3cb5762f6918761cc, type: 3}
