@@ -2926,7 +2926,7 @@ MonoBehaviour:
   _laserBlockMask:
     serializedVersion: 2
     m_Bits: 65
-  _hitsToStun: 6
+  _hitsToStun: 1
   _reflectAngle: 20
   _reflectTarget: {fileID: 0}
   _subUpgrades: {fileID: 11400000, guid: 5db957ce134242d4a8db7523336e114e, type: 2}
@@ -2936,6 +2936,7 @@ MonoBehaviour:
   _laserFireClip: {fileID: 8300000, guid: eeeed5f2248a24a3cb5762f6918761cc, type: 3}
   _reflectHitClip: {fileID: 8300000, guid: 95734e726a9e54cd09e2a1457788ad2e, type: 3}
   _stunClip: {fileID: 8300000, guid: 4069f46d22e5a40f5ba28385076d27c4, type: 3}
+  _victorySceneName: Victory
 --- !u!82 &232533753
 AudioSource:
   m_ObjectHideFlags: 0
@@ -6163,7 +6164,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -25.999939}
+  m_AnchoredPosition: {x: 0, y: -26}
   m_SizeDelta: {x: -642.7532, y: -340.1469}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &628313530

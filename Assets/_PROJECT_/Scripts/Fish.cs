@@ -50,6 +50,7 @@ public class Fish : MonoBehaviour
     public event Action<GameObject> DetectedHarpoon;
     public event Action LostHarpoon;
     public event Action Hooked;
+    public event Action Collected;
 
     // Monobehaviour Methods (Awake, Start, Update, ...)
     private void Awake()
@@ -202,6 +203,7 @@ public class Fish : MonoBehaviour
             }
         }
 
+        Collected?.Invoke();
         Destroy(gameObject);
         return true;
     }

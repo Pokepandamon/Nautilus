@@ -1,6 +1,7 @@
 using System.Collections;
 using NavVolume;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Fish))]
 [RequireComponent(typeof(NavVolumeAgent))]
@@ -37,6 +38,7 @@ public class MechaOrca : MonoBehaviour
     [SerializeField] private AudioClip _reflectHitClip;
     [SerializeField] private AudioClip _stunClip;
 
+    [SerializeField] private string _victorySceneName = "Victory";
 
     private const float MinimumDefensiveSpeed = 0.05f;
     private const float MinimumPathDistance = 2f;
@@ -84,6 +86,7 @@ public class MechaOrca : MonoBehaviour
         _fish.DetectedSubmarine += OnSubmarineDetected;
         _fish.LostSubmarine += OnSubmarineLost;
         _fish.Hooked += OnFishHooked;
+        _fish.Collected += OnCollected;
     }
 
     private void OnDisable()
@@ -91,9 +94,18 @@ public class MechaOrca : MonoBehaviour
         _fish.DetectedSubmarine -= OnSubmarineDetected;
         _fish.LostSubmarine -= OnSubmarineLost;
         _fish.Hooked -= OnFishHooked;
+        _fish.Collected -= OnCollected;
         if (_submarine != null)
             OnSubmarineLost();
         StopLaser();
+    }
+
+    private void OnCollected() 
+    {
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SceneManager.LoadScene(_victorySceneName);
     }
 
     private bool IsDefending =>
