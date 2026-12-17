@@ -23,6 +23,7 @@ public class Resetter : MonoBehaviour
         _subUpgrades.Stealth = 0;
         _subUpgrades.Harpoon = 0;
         _subUpgrades.Oxygen = 0;
+        _subUpgrades.Reflector = 0;
     }
     
     // Public Methods
